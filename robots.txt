@@ -1,0 +1,4 @@
+# Versión preliminar: pide a los buscadores que no recorran el sitio.
+# Para la versión final, borra este archivo.
+User-agent: *
+Disallow: /

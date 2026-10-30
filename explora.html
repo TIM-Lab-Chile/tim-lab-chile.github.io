@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="es" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explora | TIM Lab Chile</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Herramientas interactivas para entender la curva de Lorenz, la progresividad del impuesto a la renta y la movilidad entre generaciones.">
+<meta name="theme-color" content="#08093a">
+<link rel="canonical" href="https://timlab-chile.github.io/explora.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TIM Lab Chile">
+<meta property="og:locale" content="es_CL">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Explora | TIM Lab Chile">
+<meta property="og:description" content="Herramientas interactivas para entender la curva de Lorenz, la progresividad del impuesto a la renta y la movilidad entre generaciones.">
+<meta property="og:url" content="https://timlab-chile.github.io/explora.html">
+<meta property="og:image" content="https://timlab-chile.github.io/assets/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css?v=6d988c7c">
+<script src="data/sitio.js?v=f5dedc57"></script>
+<script src="assets/js/main.js?v=68fe33c5"></script>
+</head>
+<body>
+<a class="skip" href="#main"><span data-l="es">Saltar al contenido</span><span data-l="en" lang="en">Skip to content</span></a>
+<header id="site-header"></header>
+<script>TIM.page({ id: "explora", title: { es: "Explora | TIM Lab Chile", en: "Explore | TIM Lab Chile" } });</script>
+
+<main id="main">
+  <section class="page-head">
+    <div class="wrap">
+      <h1><span data-l="es">Explora los datos</span><span data-l="en" lang="en">Explore the data</span></h1>
+      <p class="lead"><span data-l="es">Un mapa con resultados de nuestra investigación y tres herramientas para entender los conceptos con que trabajamos.</span><span data-l="en" lang="en">A map with results from our research and three tools to understand the concepts we work with.</span></p>
+      <nav class="explore-index" aria-label="Herramientas">
+        <a class="c-mob" href="#mapa"><span class="dot"></span><span data-l="es">Movilidad por región</span><span data-l="en" lang="en">Mobility by region</span></a>
+        <a class="c-ineq" href="#lorenz"><span class="dot"></span><span data-l="es">Curva de Lorenz</span><span data-l="en" lang="en">Lorenz curve</span></a>
+        <a class="c-tax" href="#impuesto"><span class="dot"></span><span data-l="es">Tasa marginal y media</span><span data-l="en" lang="en">Marginal and average rates</span></a>
+        <a class="c-mob" href="#movilidad"><span class="dot"></span><span data-l="es">Matriz de movilidad</span><span data-l="en" lang="en">Mobility matrix</span></a>
+      </nav>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="explore-block c-mob" id="mapa">
+        <div class="explore-text">
+          <a class="tag c-mob" href="movilidad-social.html"><span data-l="es">Movilidad social</span><span data-l="en" lang="en">Social mobility</span></a>
+          <h2><span data-l="es">Movilidad intergeneracional por región</span><span data-l="en" lang="en">Intergenerational mobility by region</span></h2>
+          <p><span data-l="es">¿Influye el lugar donde uno crece en sus oportunidades? Con datos administrativos que vinculan los ingresos de padres e hijos del sector privado formal, el TIM Lab estimó la movilidad en cada región de Chile.</span><span data-l="en" lang="en">Does where you grow up shape your opportunities? Using administrative data that link parents’ and children’s earnings in the formal private sector, TIM Lab estimated mobility in every region of Chile.</span></p>
+          <p><span data-l="es">Las diferencias son grandes: un hijo de padres del 20% más pobre que creció en Antofagasta tiene 29,8% de probabilidad de llegar al 20% más rico. En La Araucanía, esa probabilidad es 8,5%.</span><span data-l="en" lang="en">The differences are large: a child of parents in the bottom 20% who grew up in Antofagasta has a 29.8% chance of reaching the top 20%. In La Araucanía, that chance is 8.5%.</span></p>
+          <p class="how"><span data-l="es">Elige un indicador y pasa el cursor por el mapa o por la lista. Las regiones mineras del norte tienen la mayor movilidad ascendente; el Maule y La Araucanía, la mayor persistencia de la pobreza.</span><span data-l="en" lang="en">Pick an indicator and hover over the map or the list. The mining regions of the north show the most upward mobility; Maule and La Araucanía, the most persistent poverty.</span></p>
+        </div>
+        <figure class="figure">
+          <div class="figure-head"><span class="figure-no"><span data-l="es">Figura 1</span><span data-l="en" lang="en">Figure 1</span></span><span class="figure-title"><span data-l="es">Movilidad por región</span><span data-l="en" lang="en">Mobility by region</span></span></div>
+          <div id="region-map"></div>
+          <figcaption class="caption"><span data-l="es">Fuente: Cortés Orihuela, Díaz, Gutiérrez Cubillos, Montecinos, Troncoso y Villarroel (2023), <a href="publicaciones.html#pub-decentralizing-2023">«Decentralizing the Chilean Miracle»</a>, <i>Regional Studies</i> 57(5). Ingresos de 2018 de hijos de 28 a 33 años y de sus padres en el sector privado formal; la región es donde el hijo cursó 4.º medio. Contornos: Biblioteca del Congreso Nacional.</span><span data-l="en" lang="en">Source: Cortés Orihuela, Díaz, Gutiérrez Cubillos, Montecinos, Troncoso and Villarroel (2023), <a href="publicaciones.html#pub-decentralizing-2023">“Decentralizing the Chilean Miracle”</a>, <i>Regional Studies</i> 57(5). 2018 earnings of children aged 28 to 33 and their parents in the formal private sector; region is where the child attended the last year of high school. Boundaries: Library of the National Congress of Chile.</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="explore-block c-ineq" id="lorenz">
+        <div class="explore-text">
+          <a class="tag c-ineq" href="desigualdad.html"><span data-l="es">Desigualdad</span><span data-l="en" lang="en">Inequality</span></a>
+          <h2><span data-l="es">¿Cómo se reparte el ingreso?</span><span data-l="en" lang="en">How is income shared?</span></h2>
+          <p><span data-l="es">La curva de Lorenz ordena a la población de menor a mayor ingreso y muestra qué parte del ingreso total acumula cada porcentaje de personas. Si todos ganaran lo mismo, la curva sería la diagonal.</span><span data-l="en" lang="en">The Lorenz curve ranks the population from lowest to highest income and shows what share of total income each percentage of people accumulates. If everyone earned the same, the curve would be the diagonal.</span></p>
+          <p><span data-l="es">El coeficiente de Gini resume esa distancia en un número: va de 0 (igualdad perfecta) a 1 (una persona recibe todo). Chile tenía un Gini de 0,57 en 1990 y de 0,43 en 2024, según el Banco Mundial.</span><span data-l="en" lang="en">The Gini coefficient sums up that gap in one number: it runs from 0 (perfect equality) to 1 (one person gets everything). Chile’s Gini was 0.57 in 1990 and 0.43 in 2024, according to the World Bank.</span></p>
+          <p class="how"><span data-l="es">Arrastra la curva o mueve el control, y usa las marcas para ver Chile en 1990 y en 2024. Pasa el cursor por la curva para leer cuánto recibe cada porcentaje de la población.</span><span data-l="en" lang="en">Drag the curve or move the slider, and use the marks to see Chile in 1990 and 2024. Hover over the curve to read how much each percentage of the population receives.</span></p>
+        </div>
+        <figure class="figure">
+          <div class="figure-head"><span class="figure-no"><span data-l="es">Figura 2</span><span data-l="en" lang="en">Figure 2</span></span><span class="figure-title"><span data-l="es">Curva de Lorenz</span><span data-l="en" lang="en">Lorenz curve</span></span></div>
+          <div id="lorenz-chart"></div>
+          <figcaption class="caption"><span data-l="es">Curva con la forma de Chotikapanich (1993), que estudian Cortés Orihuela y Gutiérrez Cubillos en <a href="publicaciones.html#desigualdad">«Chotikapanich Meets Pareto»</a>. La curva solo replica el Gini, no la distribución observada. Gini de Chile: <a href="https://data.worldbank.org/indicator/SI.POV.GINI?locations=CL" target="_blank" rel="noopener">Banco Mundial</a>.</span><span data-l="en" lang="en">Curve with the Chotikapanich (1993) functional form, studied by Cortés Orihuela and Gutiérrez Cubillos in <a href="publicaciones.html#desigualdad">“Chotikapanich Meets Pareto”</a>. The curve only matches the Gini, not the observed distribution. Chile’s Gini: <a href="https://data.worldbank.org/indicator/SI.POV.GINI?locations=CL" target="_blank" rel="noopener">World Bank</a>.</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="explore-block c-tax" id="impuesto">
+        <div class="explore-text">
+          <a class="tag c-tax" href="impuestos.html"><span data-l="es">Impuestos</span><span data-l="en" lang="en">Taxes</span></a>
+          <h2><span data-l="es">Tasa marginal y tasa media</span><span data-l="en" lang="en">Marginal and average tax rates</span></h2>
+          <p><span data-l="es">En Chile, el impuesto global complementario se cobra por tramos: cada tramo de ingreso paga su propia tasa. La tasa marginal es la del último tramo alcanzado; la tasa media es el impuesto total dividido por el ingreso.</span><span data-l="en" lang="en">In Chile, the personal income tax (impuesto global complementario) is charged by brackets: each slice of income pays its own rate. The marginal rate is the rate of the last bracket reached; the average rate is total tax divided by income.</span></p>
+          <p><span data-l="es">Por eso subir de tramo nunca reduce el ingreso después de impuestos: la tasa más alta se aplica solo a la parte del ingreso que supera el límite.</span><span data-l="en" lang="en">That is why moving into a higher bracket never lowers after-tax income: the higher rate applies only to the part of income above the threshold.</span></p>
+          <p class="how"><span data-l="es">Mueve el control: la tasa media sube de forma gradual aunque la marginal suba a saltos. Con 400 UTA, la tasa marginal es 40% y la media, cerca de 30%.</span><span data-l="en" lang="en">Move the slider: the average rate rises smoothly even though the marginal rate jumps. At 400 UTA, the marginal rate is 40% and the average is close to 30%.</span></p>
+        </div>
+        <figure class="figure">
+          <div class="figure-head"><span class="figure-no"><span data-l="es">Figura 3</span><span data-l="en" lang="en">Figure 3</span></span><span class="figure-title"><span data-l="es">Impuesto global complementario</span><span data-l="en" lang="en">Personal income tax</span></span></div>
+          <div id="tax-chart"></div>
+          <figcaption class="caption"><span data-l="es">Escala del impuesto global complementario (<a href="https://www.bcn.cl/leychile/navegar?idNorma=6368" target="_blank" rel="noopener">Ley sobre Impuesto a la Renta</a>, art. 52) para el año tributario 2026. Simplificado: no considera créditos ni rebajas. La UTA (unidad tributaria anual) cambia de valor cada mes; el SII publica su valor en pesos.</span><span data-l="en" lang="en">Personal income tax schedule (<a href="https://www.bcn.cl/leychile/navegar?idNorma=6368" target="_blank" rel="noopener">Income Tax Law</a>, art. 52) for tax year 2026. Simplified: it ignores credits and deductions. The UTA (annual tax unit) changes value every month; the Chilean tax authority (SII) publishes its peso value.</span></figcaption>
+        </figure>
+      </div>
+
+      <div class="explore-block c-mob" id="movilidad">
+        <div class="explore-text">
+          <a class="tag c-mob" href="movilidad-social.html"><span data-l="es">Movilidad social</span><span data-l="en" lang="en">Social mobility</span></a>
+          <h2><span data-l="es">¿Cuánto se hereda la posición económica?</span><span data-l="en" lang="en">How much economic position is inherited?</span></h2>
+          <p><span data-l="es">Divide a padres e hijos en cinco grupos de igual tamaño según su ingreso: los quintiles. La tabla muestra, para cada quintil de los padres, en qué quintil terminan sus hijos.</span><span data-l="en" lang="en">Split parents and children into five equal-sized groups by income: quintiles. The table shows, for each parents’ quintile, where their children end up.</span></p>
+          <p><span data-l="es">Sin persistencia, el origen no importa y cada celda vale 20%. Mientras más alta la persistencia, más hijos terminan en el mismo quintil que sus padres.</span><span data-l="en" lang="en">With no persistence, origin does not matter and every cell is 20%. The higher the persistence, the more children end up in the same quintile as their parents.</span></p>
+          <p class="how"><span data-l="es">Este modelo es simétrico: la persistencia es igual arriba y abajo. Con datos administrativos chilenos, el TIM Lab encontró otra cosa: <a href="publicaciones.html#movilidad">alta movilidad en el 80% inferior y fuerte persistencia en la cima</a>, y grandes diferencias entre regiones (<a href="#mapa">Figura 1</a>).</span><span data-l="en" lang="en">This model is symmetric: persistence is the same at the top and the bottom. Using Chilean administrative data, TIM Lab found something different: <a href="publicaciones.html#movilidad">high mobility in the bottom 80% and strong persistence at the top</a>, and large differences across regions (<a href="#mapa">Figure 1</a>).</span></p>
+        </div>
+        <figure class="figure">
+          <div class="figure-head"><span class="figure-no"><span data-l="es">Figura 4</span><span data-l="en" lang="en">Figure 4</span></span><span class="figure-title"><span data-l="es">Matriz de movilidad entre quintiles</span><span data-l="en" lang="en">Quintile mobility matrix</span></span></div>
+          <div id="mobility"></div>
+          <figcaption class="caption"><span data-l="es">Modelo ilustrativo con una cópula normal: la persistencia es la correlación entre el rango de ingreso de padres e hijos. No es una estimación para Chile.</span><span data-l="en" lang="en">Illustrative model with a Gaussian copula: persistence is the correlation between parents’ and children’s income ranks. It is not an estimate for Chile.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="site-footer"></footer>
+<script src="data/equipo.js?v=49e67dd1"></script>
+<script src="data/publicaciones.js?v=24070c55"></script>
+<script src="data/noticias.js?v=fb3ef933"></script>
+<script src="data/movilidad-regional.js?v=64b26e3d"></script>
+<script src="assets/js/mapa-chile.js?v=89bdaad0"></script>
+<script src="assets/js/charts.js?v=2ae47ef2"></script>
+<script>
+TIM.regionMap(document.getElementById("region-map"), { start: "p15" });
+TIM.lorenzChart(document.getElementById("lorenz-chart"), {
+  id: "lz", start: 0.43, full: true,
+  refs: [
+    { g: 0 },
+    { g: 0.43, label: { es: "Chile 2024", en: "Chile 2024" } },
+    { g: 0.572, label: { es: "Chile 1990", en: "Chile 1990" } },
+    { g: 1 }
+  ]
+});
+TIM.taxChart(document.getElementById("tax-chart"), { id: "tax" });
+TIM.mobilityMatrix(document.getElementById("mobility"), { id: "mob", start: 0.4 });
+TIM.finish();
+</script>
+</body>
+</html>
