@@ -250,7 +250,10 @@
       if (e.key === "Escape" && mob.getAttribute("data-open") === "true") { setMenu(false); btn.focus(); }
     });
     document.addEventListener("click", function (e) {
-      if (mob.getAttribute("data-open") === "true" && !el.contains(e.target)) setMenu(false);
+      /* composedPath se calcula al tocar: sigue siendo válido aunque el texto del botón se haya reemplazado */
+      var path = e.composedPath ? e.composedPath() : [];
+      var inside = path.length ? path.indexOf(el) >= 0 : el.contains(e.target);
+      if (mob.getAttribute("data-open") === "true" && !inside) setMenu(false);
     });
   }
 
