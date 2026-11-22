@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Noticias | TIM Lab Chile</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Seminarios, conferencias y apariciones en prensa del TIM Lab Chile.">
+<meta name="description" content="Publicaciones, seminarios, conferencias, columnas y apariciones en prensa del TIM Lab Chile.">
 <meta name="theme-color" content="#08093a">
-<link rel="canonical" href="https://timlab-chile.github.io/noticias.html">
+<link rel="canonical" href="https://tim-lab-chile.github.io/noticias.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TIM Lab Chile">
 <meta property="og:locale" content="es_CL">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Noticias | TIM Lab Chile">
-<meta property="og:description" content="Seminarios, conferencias y apariciones en prensa del TIM Lab Chile.">
-<meta property="og:url" content="https://timlab-chile.github.io/noticias.html">
-<meta property="og:image" content="https://timlab-chile.github.io/assets/img/og-image.jpg">
+<meta property="og:description" content="Publicaciones, seminarios, conferencias, columnas y apariciones en prensa del TIM Lab Chile.">
+<meta property="og:url" content="https://tim-lab-chile.github.io/noticias.html">
+<meta property="og:image" content="https://tim-lab-chile.github.io/assets/img/og-image.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,30 +23,34 @@
 <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/styles.css?v=6d988c7c">
-<script src="data/sitio.js?v=f5dedc57"></script>
-<script src="assets/js/main.js?v=68fe33c5"></script>
+<link rel="stylesheet" href="assets/css/styles.css?v=e78c39c0">
+<script src="data/sitio.js?v=902e1b9a"></script>
+<script src="assets/js/main.js?v=4f52ab75"></script>
 </head>
 <body>
 <a class="skip" href="#main"><span data-l="es">Saltar al contenido</span><span data-l="en" lang="en">Skip to content</span></a>
 <header id="site-header"></header>
 <script>TIM.page({ id: "noticias", title: { es: "Noticias | TIM Lab Chile", en: "News | TIM Lab Chile" } });</script>
 
-<main id="main">
+<main id="main" tabindex="-1">
   <section class="page-head">
     <div class="wrap">
       <h1><span data-l="es">Noticias y actividades</span><span data-l="en" lang="en">News and activities</span></h1>
-      <p class="lead"><span data-l="es">Seminarios, conferencias y apariciones en prensa del equipo.</span><span data-l="en" lang="en">Seminars, conferences and press coverage of the team’s work.</span></p>
+      <p class="lead"><span data-l="es">Publicaciones, seminarios, conferencias, columnas y apariciones en prensa del equipo.</span><span data-l="en" lang="en">Publications, seminars, conferences, op-eds and press coverage of the team’s work.</span></p>
     </div>
   </section>
   <section class="section section--tight">
-    <div class="wrap"><div id="news"></div></div>
+    <div class="wrap">
+      <div class="chips news-filter" id="news-filter" role="group" data-aria-es="Filtrar por tipo" data-aria-en="Filter by type" aria-label="Filtrar por tipo"></div>
+      <p class="results-line" id="news-count" aria-live="polite"></p>
+      <div id="news"></div>
+    </div>
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="data/equipo.js?v=49e67dd1"></script>
-<script src="data/publicaciones.js?v=24070c55"></script>
-<script src="data/noticias.js?v=fb3ef933"></script>
+<script src="data/equipo.js?v=c15d9f70"></script>
+<script src="data/publicaciones.js?v=c4b753b6"></script>
+<script src="data/noticias.js?v=816e94dd"></script>
 <script>
 TIM.renderNews("#news");
 TIM.finish();

@@ -68,7 +68,7 @@
     mount.innerHTML =
       '<div class="figure-body figure-body--side">' +
         '<div class="chart"></div>' +
-        '<div class="readouts" aria-live="polite" data-n="' + (full ? 4 : 3) + '">' +
+        '<div class="readouts" data-n="' + (full ? 4 : 3) + '">' +
           '<div class="readout"><span class="v v--big num" data-r="gini"></span><span class="k">' + bi("Coeficiente de Gini", "Gini coefficient") + "</span></div>" +
           '<div class="readout"><span class="v num" data-r="b50"></span><span class="k">' + bi("del ingreso recibe el 50% de menores ingresos", "of income goes to the bottom 50%") + "</span></div>" +
           '<div class="readout"><span class="v num" data-r="t10"></span><span class="k">' + bi("del ingreso recibe el 10% de mayores ingresos", "of income goes to the top 10%") + "</span></div>" +
@@ -78,7 +78,7 @@
       '<div class="control">' +
         '<div class="control-row"><label for="' + opts.id + '-g">' + bi("Coeficiente de Gini (de 0 a 1)", "Gini coefficient (0 to 1)") + "</label>" +
           '<output for="' + opts.id + '-g" data-r="out"></output></div>' +
-        '<div class="range-wrap"><input type="range" id="' + opts.id + '-g" min="0" max="1" step="0.001">' +
+        '<div class="range-wrap"><input type="range" id="' + opts.id + '-g" min="0" max="1" step="0.01">' +
           '<div class="ticks"></div></div>' +
       "</div>";
 
@@ -88,7 +88,7 @@
     var R = {};
     mount.querySelectorAll("[data-r]").forEach(function (n) { R[n.getAttribute("data-r")] = n; });
 
-    var W = 400, H = 400, m = { l: 54, r: 12, t: 10, b: 58 };
+    var W = 400, H = 400, m = { l: 58, r: 12, t: 10, b: 58 };
     var pw = W - m.l - m.r, ph = H - m.t - m.b;
     function X(p) { return m.l + p * pw; }
     function Y(v) { return m.t + (1 - v) * ph; }
@@ -98,8 +98,8 @@
     var gGrid = el("g", {}, svg);
     var gAxis = el("g", {}, svg);
     var area = el("path", { style: "fill:var(--ineq);fill-opacity:.15;stroke:none" }, svg);
-    var diag = el("line", { class: "equality", x1: X(0), y1: Y(0), x2: X(1), y2: Y(1) }, svg);
-    var eqLabel = el("text", { "text-anchor": "middle", transform: "translate(" + X(0.7) + "," + (Y(0.7) - 8) + ") rotate(-45)" }, svg);
+    var diag = el("line", { class: "equality" }, svg);
+    var eqLabel = el("text", { "text-anchor": "middle" }, svg);
     var curve = el("path", { style: "fill:none;stroke:var(--ineq);stroke-width:2.75;stroke-linejoin:round;stroke-linecap:round" }, svg);
     var gx = el("line", { class: "guide" }, svg);
     var gy = el("line", { class: "guide" }, svg);
@@ -107,7 +107,14 @@
     var lab1 = el("text", { class: "label-strong halo" }, svg);
     var lab2 = el("text", { class: "halo" }, svg);
     /* el área sensible se extiende un poco más allá del gráfico para poder llegar al 0% y al 100% */
-    var hit = el("rect", { class: "hit grab", x: m.l - 10, y: m.t - 6, width: pw + m.r + 10, height: ph + 12 }, svg);
+    var hit = el("rect", { class: "hit grab" }, svg);
+    function place() {
+      pw = W - m.l - m.r;
+      diag.setAttribute("x1", X(0)); diag.setAttribute("y1", Y(0)); diag.setAttribute("x2", X(1)); diag.setAttribute("y2", Y(1));
+      eqLabel.setAttribute("transform", "translate(" + X(0.7) + "," + (Y(0.7) - 8) + ") rotate(-45)");
+      hit.setAttribute("x", m.l - 10); hit.setAttribute("y", m.t - 6); hit.setAttribute("width", pw + m.r + 10); hit.setAttribute("height", ph + 12);
+    }
+    place();
 
     function drawStatic() {
       gGrid.innerHTML = ""; gAxis.innerHTML = "";
@@ -124,8 +131,8 @@
         ty.textContent = T.fmt(t * 100) + "%";
       });
       var xt = el("text", { class: "axis-title", x: X(0.5), y: H - 10, "text-anchor": "middle" }, gAxis);
-      xt.textContent = T.tt("Población acumulada, de menor a mayor ingreso", "Cumulative population, poorest to richest");
-      var yt = el("text", { class: "axis-title", "text-anchor": "middle", transform: "translate(14," + Y(0.5) + ") rotate(-90)" }, gAxis);
+      xt.textContent = compact ? T.tt("Población, de menor a mayor ingreso", "Population, poorest to richest") : T.tt("Población acumulada, de menor a mayor ingreso", "Cumulative population, poorest to richest");
+      var yt = el("text", { class: "axis-title", "text-anchor": "middle", transform: "translate(" + (compact ? Math.round(fs * 0.75) : 13) + "," + Y(0.5) + ") rotate(-90)" }, gAxis);
       yt.textContent = T.tt("Ingreso acumulado", "Cumulative income");
       eqLabel.textContent = T.tt("Igualdad perfecta", "Perfect equality");
       title.textContent = T.tt("Curva de Lorenz interactiva", "Interactive Lorenz curve");
@@ -164,13 +171,17 @@
       dot.setAttribute("cx", X(p0)); dot.setAttribute("cy", Y(v0));
       gx.setAttribute("x1", X(p0)); gx.setAttribute("x2", X(p0)); gx.setAttribute("y1", Y(v0)); gx.setAttribute("y2", Y(0));
       gy.setAttribute("x1", X(0)); gy.setAttribute("x2", X(p0)); gy.setAttribute("y1", Y(v0)); gy.setAttribute("y2", Y(v0));
-      var lx = X(p0) + 12, ly = Math.min(Y(v0) + 22, Y(0) - 22);
-      var anchor = "start";
-      if (p0 > 0.72) { lx = X(p0) - 12; anchor = "end"; ly = Y(v0) + 22; }
-      lab1.setAttribute("x", lx); lab1.setAttribute("y", ly); lab1.setAttribute("text-anchor", anchor);
-      lab2.setAttribute("x", lx); lab2.setAttribute("y", ly + 16); lab2.setAttribute("text-anchor", anchor);
       lab1.textContent = T.tt("El " + T.fmt(p0 * 100) + "% recibe " + T.pct(v0, 1), "Bottom " + T.fmt(p0 * 100) + "% gets " + T.pct(v0, 1));
       lab2.textContent = T.tt("del ingreso total", "of total income");
+      /* el rótulo va a la derecha del punto; si no cabe, a la izquierda */
+      var lh = compact ? Math.round(fs * 1.25) : 16;
+      var lx = X(p0) + 12, ly = Math.min(Y(v0) + 22, Y(0) - lh - 6), anchor = "start";
+      var tw = 0;
+      try { tw = Math.max(lab1.getComputedTextLength(), lab2.getComputedTextLength()); } catch (x) {}
+      if (!tw) tw = (compact ? fs * 0.6 : 7.5) * lab1.textContent.length;
+      if (lx + tw > W - 2) { lx = X(p0) - 12; anchor = "end"; ly = Math.min(Y(v0) + 22, Y(0) - lh - 6); }
+      lab1.setAttribute("x", lx); lab1.setAttribute("y", ly); lab1.setAttribute("text-anchor", anchor);
+      lab2.setAttribute("x", lx); lab2.setAttribute("y", ly + lh); lab2.setAttribute("text-anchor", anchor);
 
       R.gini.textContent = T.fmt(state.g, 2);
       R.b50.textContent = T.pct(Lz.L(0.5, k), 1);
@@ -178,7 +189,7 @@
       if (R.t1) R.t1.textContent = T.pct(1 - Lz.L(0.99, k), 1);
       R.out.textContent = "Gini " + T.fmt(state.g, 2);
       if (document.activeElement !== input) input.value = state.g.toFixed(3);
-      input.setAttribute("aria-valuetext", "Gini " + T.fmt(state.g, 2));
+      input.setAttribute("aria-valuetext", "Gini " + T.fmt(state.g, 2) + (R.t10 ? T.tt("; el 10% más rico recibe ", "; the richest 10% get ") + R.t10.textContent : ""));
       if (opts.onChange) opts.onChange(state.g, k);
     }
 
@@ -211,19 +222,37 @@
       state.hoverP = p;
       render();
     }
-    hit.addEventListener("pointerdown", function (e) {
+    var pending = null;   /* toque que todavía no se decide entre arrastre y desplazamiento */
+    function startDrag(e) {
       if (anim) { cancelAnimationFrame(anim); anim = null; }
       state.dragging = true; chartEl.classList.add("dragging");
       try { hit.setPointerCapture(e.pointerId); } catch (x) {}
-      dragTo(e); e.preventDefault();
+      dragTo(e);
+    }
+    hit.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse") { startDrag(e); e.preventDefault(); return; }
+      pending = { x: e.clientX, y: e.clientY };
     });
     hit.addEventListener("pointermove", function (e) {
       if (state.dragging) { dragTo(e); return; }
+      if (pending) {
+        var dx = Math.abs(e.clientX - pending.x), dy = Math.abs(e.clientY - pending.y);
+        if (dx > 6 && dx > dy) { pending = null; startDrag(e); }
+        else if (dy > 10) pending = null;
+        return;
+      }
       if (e.pointerType === "mouse") { state.hoverP = clamp(Math.round(toData(e).p * 100) / 100, 0.01, 1); render(); }
     });
     function end(e) {
+      if (pending && e && e.type === "pointerup") {
+        /* un toque sin arrastre: muestra cuánto recibe ese porcentaje de la población */
+        pending = null;
+        state.hoverP = clamp(Math.round(toData(e).p * 100) / 100, 0.01, 1); render();
+        return;
+      }
+      pending = null;
       state.dragging = false; chartEl.classList.remove("dragging");
-      if (e && e.pointerType !== "mouse") { state.hoverP = null; render(); }
+      if (e && e.pointerType !== "mouse" && e.type === "pointercancel") { state.hoverP = null; render(); }
     }
     hit.addEventListener("pointerup", end);
     hit.addEventListener("pointercancel", end);
@@ -233,6 +262,23 @@
       state.g = parseFloat(input.value); render();
     });
 
+    /* En pantallas angostas el gráfico se dibuja más chico: se agranda el texto
+       para que se siga leyendo a un tamaño real de unos 11 px. */
+    var compact = false, fs = 0;
+    function checkSize() {
+      var k = (chartEl.clientWidth || W) / W, c = k < 0.9;
+      /* tamaño del texto en unidades del gráfico para que se vea de ~11,2 px reales */
+      var f = c ? Math.max(15, Math.round(112 / k) / 10) : 0;
+      if (c !== compact || Math.abs(f - fs) > 0.3) {
+        compact = c; fs = f; chartEl.classList.toggle("chart--compact", c);
+        if (c) chartEl.style.setProperty("--lz-fs", f + "px"); else chartEl.style.removeProperty("--lz-fs");
+        m.l = c ? Math.round(30 + f * 2.4) : 58; place();
+        return true;
+      }
+      return false;
+    }
+    checkSize();
+    if (window.ResizeObserver) new ResizeObserver(function () { if (checkSize()) { drawStatic(); render(); } }).observe(chartEl);
     T.onLang(function () { drawStatic(); ticks(); render(); });
     drawStatic(); ticks();
     if (opts.intro && !reduceMotion) {
@@ -256,7 +302,8 @@
     return t;
   }
   function marginalOf(y) {
-    for (var i = BRACKETS.length - 1; i >= 0; i--) if (y > BRACKETS[i][0]) return BRACKETS[i][2];
+    /* tasa de la siguiente UTA: en un límite de tramo (p. ej. 30 UTA) ya rige el tramo superior */
+    for (var i = BRACKETS.length - 1; i >= 0; i--) if (y >= BRACKETS[i][0]) return BRACKETS[i][2];
     return 0;
   }
   T.taxOf = taxOf;
@@ -264,13 +311,13 @@
   T.taxChart = function (mount, opts) {
     opts = opts || {};
     var XMAX = 400, YMAX = 0.45;
-    var state = { y: 100, hover: null };
+    var state = { y: opts.start || 150, hover: null };
     mount.innerHTML =
       '<div class="legend" aria-hidden="true"><span style="color:var(--tax)"><i></i>' + bi("Tasa marginal", "Marginal rate") + '</span>' +
         '<span style="color:var(--ink-2)"><i class="dash"></i>' + bi("Tasa media", "Average rate") + "</span></div>" +
       '<div class="figure-body figure-body--stack">' +
         '<div class="chart"></div>' +
-        '<div class="readouts" aria-live="polite">' +
+        '<div class="readouts">' +
           '<div class="readout"><span class="v v--big num" data-r="mg"></span><span class="k">' + bi("tasa marginal: lo que se paga por la siguiente UTA", "marginal rate: tax on the next UTA earned") + "</span></div>" +
           '<div class="readout"><span class="v num" data-r="avg"></span><span class="k">' + bi("tasa media: impuesto como parte del ingreso", "average rate: tax as a share of income") + "</span></div>" +
           '<div class="readout"><span class="v num" data-r="tax"></span><span class="k">' + bi("impuesto anual", "annual tax") + "</span></div>" +
@@ -286,11 +333,12 @@
     var R = {};
     mount.querySelectorAll("[data-r]").forEach(function (n) { R[n.getAttribute("data-r")] = n; });
 
-    var W = 640, H = 330, m = { l: 46, r: 104, t: 14, b: 48 };
-    var pw = W - m.l - m.r, ph = H - m.t - m.b;
+    /* La geometría se adapta al ancho real: en pantallas angostas el gráfico se
+       dibuja a escala 1:1 para que el texto no quede diminuto. */
+    var W, H, m, pw, ph, narrow;
     function X(v) { return m.l + (v / XMAX) * pw; }
     function Y(r) { return m.t + (1 - r / YMAX) * ph; }
-    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, role: "img" }, chartEl);
+    var svg = el("svg", { role: "img" }, chartEl);
     var title = el("title", {}, svg);
     var gStatic = el("g", {}, svg);
     var avgPath = el("path", { style: "fill:none;stroke:var(--ink-2);stroke-width:2;stroke-dasharray:6 5" }, svg);
@@ -298,11 +346,22 @@
     var vline = el("line", { class: "guide" }, svg);
     var dMg = el("circle", { r: 6, class: "marker", style: "fill:var(--tax)" }, svg);
     var dAvg = el("circle", { r: 5.5, class: "marker", style: "fill:var(--ink-2)" }, svg);
-    var lMg = el("text", { class: "label-strong" }, svg);
-    var lAvg = el("text", {}, svg);
-    var hit = el("rect", { class: "hit", x: m.l, y: m.t, width: pw, height: ph }, svg);
+    var lMg = el("text", { class: "label-strong halo" }, svg);
+    var hit = el("rect", { class: "hit" }, svg);
 
-    (function paths() {
+    function geometry() {
+      var cw = Math.round(chartEl.clientWidth) || 640;
+      narrow = cw < 600;
+      W = narrow ? Math.max(260, cw) : 640;
+      H = narrow ? Math.round(W * 0.8) : 340;
+      m = narrow ? { l: 40, r: 8, t: 28, b: 46 } : { l: 46, r: 104, t: 28, b: 48 };
+      pw = W - m.l - m.r; ph = H - m.t - m.b;
+      svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+      hit.setAttribute("x", m.l - 8); hit.setAttribute("y", 0);
+      hit.setAttribute("width", pw + 16); hit.setAttribute("height", H - m.b + 8);
+    }
+
+    function paths() {
       var d = "M" + X(0) + " " + Y(0);
       BRACKETS.forEach(function (b) {
         var x0 = b[0], x1 = Math.min(b[1], XMAX);
@@ -315,7 +374,7 @@
         a += (v ? "L" : "M") + X(v).toFixed(2) + " " + Y(r).toFixed(2);
       }
       avgPath.setAttribute("d", a);
-    })();
+    }
 
     function drawStatic() {
       gStatic.innerHTML = "";
@@ -328,11 +387,15 @@
         var t = el("text", { x: X(v), y: Y(0) + 18, "text-anchor": v === 0 ? "start" : v === XMAX ? "end" : "middle" }, gStatic); t.textContent = T.fmt(v);
       });
       var xt = el("text", { class: "axis-title", x: X(XMAX / 2), y: H - 10, "text-anchor": "middle" }, gStatic);
-      xt.textContent = T.tt("Ingreso anual afecto al impuesto (UTA)", "Annual taxable income (UTA)");
-      var e1 = el("text", { x: X(XMAX) + 8, y: Y(0.40) + 4 }, gStatic); e1.textContent = T.tt("Marginal 40%", "Marginal 40%");
-      e1.setAttribute("style", "fill:var(--tax);font-weight:600");
+      xt.textContent = narrow ? T.tt("Ingreso anual afecto (UTA)", "Annual taxable income (UTA)") : T.tt("Ingreso anual afecto al impuesto (UTA)", "Annual taxable income (UTA)");
       var avgEnd = taxOf(XMAX) / XMAX;
-      var e2 = el("text", { x: X(XMAX) + 8, y: Y(avgEnd) + 4 }, gStatic); e2.textContent = T.tt("Media ", "Average ") + T.pct(avgEnd, 1);
+      /* rótulos al final de cada línea: a la derecha del gráfico, o dentro si es angosto */
+      var e1 = el("text", narrow ? { x: X(XMAX), y: Y(0.40) - 9, "text-anchor": "end", class: "halo" } : { x: X(XMAX) + 8, y: Y(0.40) + 4 }, gStatic);
+      e1.textContent = T.tt("Marginal 40%", "Marginal 40%");
+      e1.setAttribute("style", "fill:var(--tax);font-weight:600");
+      var vL = XMAX * (1 - 120 / pw);   /* ingreso donde empieza el rótulo (unos 120 px a la izquierda del final) */
+      var e2 = el("text", narrow ? { x: X(XMAX), y: Y(taxOf(vL) / vL) + 20, "text-anchor": "end", class: "halo" } : { x: X(XMAX) + 8, y: Y(avgEnd) + 4 }, gStatic);
+      e2.textContent = T.tt("Media ", "Average ") + T.pct(avgEnd, 1);
       e2.setAttribute("style", "fill:var(--ink-2);font-weight:600");
       title.textContent = T.tt("Tasas del impuesto global complementario según ingreso", "Personal income tax rates by income");
     }
@@ -340,41 +403,60 @@
     function render() {
       var y = state.hover != null ? state.hover : state.y;
       var mg = marginalOf(y), tx = taxOf(y), avg = y > 0 ? tx / y : 0;
-      vline.setAttribute("x1", X(y)); vline.setAttribute("x2", X(y)); vline.setAttribute("y1", Y(0)); vline.setAttribute("y2", Y(YMAX));
+      vline.setAttribute("x1", X(y)); vline.setAttribute("x2", X(y)); vline.setAttribute("y1", Y(0)); vline.setAttribute("y2", m.t - 6);
       dMg.setAttribute("cx", X(y)); dMg.setAttribute("cy", Y(mg));
       dAvg.setAttribute("cx", X(y)); dAvg.setAttribute("cy", Y(avg));
-      var right = y < 300;
-      var lx = right ? X(y) + 10 : X(y) - 10, anchor = right ? "start" : "end";
-      lMg.setAttribute("x", lx); lMg.setAttribute("y", Y(mg) - 10); lMg.setAttribute("text-anchor", anchor);
+      /* el ingreso elegido se rotula arriba de la línea guía, sin cruzarse con las curvas */
+      var lx = X(y), anchor = "middle";
+      if (lx - m.l < 34) { lx = Math.max(X(y) - 4, m.l - 4); anchor = "start"; }
+      else if (W - m.r - lx < 34) { lx = Math.min(X(y) + 4, W - m.r + 4); anchor = "end"; }
+      lMg.setAttribute("x", lx); lMg.setAttribute("y", m.t - 12); lMg.setAttribute("text-anchor", anchor);
       lMg.textContent = T.fmt(y) + " UTA";
-      lAvg.setAttribute("x", lx); lAvg.setAttribute("y", Math.max(Y(avg) + 18, Y(mg) + 8)); lAvg.setAttribute("text-anchor", anchor);
-      lAvg.textContent = "";
       R.mg.textContent = T.pct(mg, mg === 0.135 || mg === 0.304 ? 1 : 0);
       R.avg.textContent = T.pct(avg, 1);
       R.tax.textContent = T.fmt(tx, 1) + " UTA";
-      R.out.textContent = T.fmt(state.y) + " UTA";
-      input.setAttribute("aria-valuetext", T.fmt(state.y) + " UTA");
+      R.out.textContent = T.fmt(y) + " UTA";
+      R.out.classList.toggle("is-preview", state.hover != null);
+      input.setAttribute("aria-valuetext", T.fmt(state.y) + " UTA" + T.tt(": tasa marginal ", ": marginal rate ") + R.mg.textContent + T.tt(", tasa media ", ", average rate ") + R.avg.textContent);
     }
     function toY(evt) {
       var r = svg.getBoundingClientRect();
       var sx = ((evt.clientX - r.left) / r.width) * W;
       return Math.round(clamp((sx - m.l) / pw, 0, 1) * XMAX);
     }
-    var dragging = false;
+    var dragging = false, pending = null;
+    function pick(e) { state.y = toY(e); state.hover = null; input.value = state.y; render(); }
     hit.addEventListener("pointerdown", function (e) {
-      dragging = true; try { hit.setPointerCapture(e.pointerId); } catch (x) {}
-      state.y = toY(e); state.hover = null; input.value = state.y; render(); e.preventDefault();
+      if (e.pointerType === "mouse") {
+        dragging = true; try { hit.setPointerCapture(e.pointerId); } catch (x) {}
+        pick(e); e.preventDefault(); return;
+      }
+      pending = { x: e.clientX, y: e.clientY };
     });
     hit.addEventListener("pointermove", function (e) {
-      if (dragging) { state.y = toY(e); input.value = state.y; render(); }
-      else if (e.pointerType === "mouse") { state.hover = toY(e); render(); }
+      if (dragging) { pick(e); return; }
+      if (pending) {
+        var dx = Math.abs(e.clientX - pending.x), dy = Math.abs(e.clientY - pending.y);
+        if (dx > 6 && dx > dy) { pending = null; dragging = true; try { hit.setPointerCapture(e.pointerId); } catch (x) {} pick(e); }
+        else if (dy > 10) pending = null;
+        return;
+      }
+      if (e.pointerType === "mouse") { state.hover = toY(e); render(); }
     });
-    hit.addEventListener("pointerup", function () { dragging = false; });
-    hit.addEventListener("pointercancel", function () { dragging = false; });
+    hit.addEventListener("pointerup", function (e) { if (pending) pick(e); pending = null; dragging = false; });
+    hit.addEventListener("pointercancel", function () { pending = null; dragging = false; });
     hit.addEventListener("pointerleave", function () { if (!dragging) { state.hover = null; render(); } });
     input.addEventListener("input", function () { state.y = parseInt(input.value, 10); state.hover = null; render(); });
+    function layout() { geometry(); paths(); drawStatic(); render(); }
     T.onLang(function () { drawStatic(); render(); });
-    drawStatic(); render();
+    layout();
+    if (window.ResizeObserver) {
+      var lastW = chartEl.clientWidth;
+      new ResizeObserver(function () {
+        var w = chartEl.clientWidth;
+        if (Math.abs(w - lastW) > 1) { lastW = w; layout(); }
+      }).observe(chartEl);
+    }
   };
 
   /* ==================================================================
@@ -424,7 +506,7 @@
     var state = { r: opts.start != null ? opts.start : 0.4 };
     mount.innerHTML =
       '<div class="figure-body">' +
-        '<div class="readouts" aria-live="polite" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
+        '<div class="readouts" style="grid-template-columns:repeat(3,minmax(0,1fr))">' +
           '<div class="readout"><span class="v v--big num" data-r="up"></span><span class="k">' + bi("de cada 100 hijos de padres del quintil más pobre llega al quintil más rico", "out of 100 children of the poorest fifth reach the richest fifth") + "</span></div>" +
           '<div class="readout"><span class="v v--big num" data-r="stuck"></span><span class="k">' + bi("de cada 100 se queda en el quintil más pobre", "out of 100 stay in the poorest fifth") + "</span></div>" +
           '<div class="readout"><span class="v v--big num" data-r="top"></span><span class="k">' + bi("de cada 100 hijos de padres del quintil más rico se mantiene arriba", "out of 100 children of the richest fifth stay at the top") + "</span></div>" +
@@ -457,8 +539,19 @@
       }
       return "Q" + n;
     }
+    /* redondea una fila a enteros que suman exactamente 100 (método del resto mayor) */
+    function round100(row) {
+      var raw = row.map(function (v) { return v * 100; });
+      var fl = raw.map(Math.floor);
+      var left = 100 - fl.reduce(function (a, b) { return a + b; }, 0);
+      raw.map(function (v, j) { return { j: j, r: v - fl[j] }; })
+        .sort(function (a, b) { return b.r - a.r; })
+        .slice(0, Math.max(0, left)).forEach(function (o) { fl[o.j] += 1; });
+      return fl;
+    }
     function render() {
       var M = transition(state.r);
+      var P = M.map(round100);
       var head = '<caption>' + T.tt("Probabilidad de que un hijo termine en cada quintil, según el quintil de sus padres (filas). Cada fila suma 100%.",
         "Probability that a child ends up in each quintile, by parents’ quintile (rows). Each row adds up to 100%.") + "</caption>" +
         '<thead><tr><th scope="col"><span class="sr-only">' + T.tt("Quintil de los padres", "Parents’ quintile") + "</span>" +
@@ -466,17 +559,18 @@
         [0, 1, 2, 3, 4].map(function (j) { return '<th scope="col">' + qName(j, "col") + "</th>"; }).join("") + "</tr></thead>";
       var body = "<tbody>" + M.map(function (row, i) {
         return '<tr><th scope="row">' + qName(i, "row") + "</th>" + row.map(function (v, j) {
-          var p = Math.min(1, v);
-          var label = T.tt("Padres en Q" + (i + 1) + ", hijos en Q" + (j + 1) + ": " + T.pct(v), "Parents in Q" + (i + 1) + ", children in Q" + (j + 1) + ": " + T.pct(v));
-          return '<td style="--p:' + p.toFixed(3) + '"' + (p > 0.55 ? ' class="dark"' : "") + ' title="' + label + '">' + T.pct(v) + "</td>";
+          var p = Math.min(1, v), shown = T.fmt(P[i][j]) + "%";
+          var label = T.tt("Padres en Q" + (i + 1) + ", hijos en Q" + (j + 1) + ": " + shown, "Parents in Q" + (i + 1) + ", children in Q" + (j + 1) + ": " + shown);
+          return '<td style="--p:' + p.toFixed(3) + '" title="' + label + '">' + shown + "</td>";
         }).join("") + "</tr>";
       }).join("") + "</tbody>";
       table.innerHTML = head + body;
-      R.up.textContent = T.fmt(M[0][4] * 100);
-      R.stuck.textContent = T.fmt(M[0][0] * 100);
-      R.top.textContent = T.fmt(M[4][4] * 100);
+      R.up.textContent = T.fmt(P[0][4]);
+      R.stuck.textContent = T.fmt(P[0][0]);
+      R.top.textContent = T.fmt(P[4][4]);
       R.out.textContent = T.fmt(state.r, 2);
-      input.setAttribute("aria-valuetext", T.fmt(state.r, 2));
+      input.setAttribute("aria-valuetext", T.fmt(state.r, 2) + T.tt(": " + R.up.textContent + " de cada 100 hijos del quintil más pobre llega al más rico",
+        ": " + R.up.textContent + " out of 100 children from the poorest fifth reach the richest fifth"));
       if (document.activeElement !== input) input.value = state.r;
     }
     input.addEventListener("input", function () { state.r = parseFloat(input.value); render(); });
@@ -526,13 +620,14 @@
     var keys = ["p15", "p11", "p55", "beta"];
 
     mount.innerHTML =
-      '<div class="chips" role="group" aria-label="' + T.tt("Indicador", "Indicator") + '"></div>' +
+      '<div class="chips" role="group" data-aria-es="Indicador" data-aria-en="Indicator" aria-label="' + T.tt("Indicador", "Indicator") + '"></div>' +
       '<p class="map-desc" aria-live="polite"></p>' +
       '<div class="map-body">' +
         '<div class="chart" style="position:relative"><svg class="map-svg" viewBox="0 0 ' + geo.w.toFixed(1) + " " + geo.h.toFixed(1) + '" role="img"></svg><div class="map-tip" hidden></div></div>' +
         '<div><div class="reg-list" role="list"></div><div class="reg-axis" aria-hidden="true"></div></div>' +
       "</div>" +
-      '<div class="map-legend"><span data-r="min"></span><span class="ramp" aria-hidden="true"></span><span data-r="max"></span></div>';
+      '<div class="map-legend"><span data-r="min"></span><span class="ramp" aria-hidden="true"></span><span data-r="max"></span>' +
+        '<span class="nd"><i aria-hidden="true"></i>' + bi("Sin datos", "No data") + "</span></div>";
 
     var chipsEl = mount.querySelector(".chips");
     var descEl = mount.querySelector(".map-desc");
@@ -544,29 +639,48 @@
 
     var paths = {};
     var hlPath = null;
+    /* En pantallas táctiles no hay "hover": un toque selecciona la región (y otro toque la suelta). */
+    var touch = false;
+    mount.addEventListener("pointerdown", function (e) { touch = e.pointerType !== "mouse"; }, true);
+    document.addEventListener("pointerdown", function (e) {
+      if (touch && state.on && !mount.contains(e.target)) setOn(null);
+    });
+    function tap(id, e) {
+      if (state.on === id && touch) { setOn(null); return; }
+      setOn(id, e || centerOf(id), true);
+    }
     geo.regiones.forEach(function (g) {
       var p = el("path", { d: g.d, "data-id": g.id }, svg);
-      if (!byId[g.id]) p.setAttribute("class", "nodata");
+      if (!byId[g.id]) { p.setAttribute("class", "nodata"); el("title", {}, p).textContent = T.tt("Sin datos", "No data"); }
       else {
         paths[g.id] = p;
-        p.addEventListener("mouseenter", function (e) { setOn(g.id, e); });
-        p.addEventListener("mousemove", function (e) { moveTip(e); });
-        p.addEventListener("mouseleave", function () { setOn(null); });
-        p.addEventListener("click", function (e) { setOn(g.id, e, true); });
+        p.addEventListener("mouseenter", function (e) { if (!touch) setOn(g.id, e); });
+        p.addEventListener("mousemove", function (e) { if (!touch) moveTip(e); });
+        p.addEventListener("mouseleave", function () { if (!touch) setOn(null); });
+        p.addEventListener("click", function (e) { tap(g.id, e); });
       }
     });
     hlPath = el("path", { class: "hl", "pointer-events": "none" }, svg);
-    svg.addEventListener("mouseleave", function () { setOn(null); });
+    svg.addEventListener("mouseleave", function () { if (!touch) setOn(null); });
+    /* posición en pantalla del centro de una región, para ubicar la ficha */
+    function centerOf(id) {
+      try {
+        var b = paths[id].getBBox(), pt = svg.createSVGPoint();
+        pt.x = b.x + b.width / 2; pt.y = b.y + b.height / 2;
+        var q = pt.matrixTransform(svg.getScreenCTM());
+        return { clientX: q.x, clientY: q.y };
+      } catch (x) { return null; }
+    }
 
     function fmt(v) { return MAP_IND[state.ind].pct ? T.pct(v, 1) : T.fmt(v, 2); }
     function range() {
       var vs = data.map(function (r) { return r[state.ind]; });
       return { min: Math.min.apply(null, vs), max: Math.max.apply(null, vs) };
     }
+    /* lugar de mayor a menor; regiones con el mismo valor comparten lugar */
     function rankOf(id) {
-      var sorted = data.slice().sort(function (a, b) { return b[state.ind] - a[state.ind]; });
-      for (var i = 0; i < sorted.length; i++) if (sorted[i].id === id) return i + 1;
-      return null;
+      var v = byId[id][state.ind];
+      return 1 + data.filter(function (r) { return r[state.ind] > v + 1e-12; }).length;
     }
     function chips() {
       chipsEl.innerHTML = keys.map(function (k) {
@@ -593,18 +707,18 @@
       list.innerHTML = data.map(function (r) {
         var v = r[state.ind];
         var cls = "reg-row" + (v === rg.max ? " is-max" : "") + (v === rg.min ? " is-min" : "") + (state.on === r.id ? " is-on" : "");
-        return '<button type="button" role="listitem" class="' + cls + '" data-id="' + r.id + '" aria-label="' + T.esc(r.region) + ": " + fmt(v) + '">' +
+        return '<div role="listitem"><button type="button" class="' + cls + '" data-id="' + r.id + '" aria-label="' + T.esc(r.region) + ": " + fmt(v) + '">' +
           '<span class="reg-name">' + T.esc(r.region) + "</span>" +
           '<span class="reg-val">' + fmt(v) + "</span>" +
-          '<span class="reg-bar" aria-hidden="true"><i style="width:' + ((v / scaleMax) * 100).toFixed(1) + '%"></i></span></button>';
+          '<span class="reg-bar" aria-hidden="true"><i style="width:' + ((v / scaleMax) * 100).toFixed(1) + '%"></i></span></button></div>';
       }).join("");
       list.querySelectorAll(".reg-row").forEach(function (b) {
         var id = b.getAttribute("data-id");
-        b.addEventListener("mouseenter", function () { setOn(id); });
-        b.addEventListener("mouseleave", function () { setOn(null); });
-        b.addEventListener("focus", function () { setOn(id); });
-        b.addEventListener("blur", function () { setOn(null); });
-        b.addEventListener("click", function () { setOn(id, null, true); });
+        b.addEventListener("mouseenter", function () { if (!touch) setOn(id); });
+        b.addEventListener("mouseleave", function () { if (!touch) setOn(null); });
+        b.addEventListener("focus", function () { if (!touch) setOn(id, centerOf(id)); });
+        b.addEventListener("blur", function () { if (!touch) setOn(null); });
+        b.addEventListener("click", function () { tap(id, null); });
       });
       lmin.textContent = MAP_IND[state.ind].pct ? "0%" : "0";
       lmax.textContent = MAP_IND[state.ind].pct ? T.pct(top, 0) : T.fmt(top, 2);
@@ -620,7 +734,9 @@
     function moveTip(e) {
       if (!e || tip.hidden) return;
       var box = svg.parentNode.getBoundingClientRect();
-      tip.style.left = (e.clientX - box.left) + "px";
+      var tw = tip.offsetWidth, vw = document.documentElement.clientWidth;
+      var x = Math.min(Math.max(e.clientX, tw / 2 + 8), vw - tw / 2 - 8);
+      tip.style.left = (x - box.left) + "px";
       tip.style.top = (e.clientY - box.top) + "px";
     }
     function setOn(id, e, sticky) {
@@ -631,74 +747,12 @@
         tip.innerHTML = "<strong>" + T.esc(r.region) + "</strong>" + fmt(r[state.ind]) + " · " + T.tt("n.º " + rankOf(id) + " de 16, de mayor a menor", "#" + rankOf(id) + " of 16, highest first");
         tip.hidden = false;
         moveTip(e);
-      } else if (!sticky) tip.hidden = true;
+      } else if (!sticky || !id) tip.hidden = true;
     }
     T.onLang(function () { chips(); render(); });
     chips();
     render();
   };
 
-  /* ==================================================================
-     4. Íconos de las líneas (dibujados, toman el color del texto)
-     ================================================================== */
-  T.glyph = function (name) {
-    var s = '<svg viewBox="0 0 240 140" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">';
-    var f1 = function (v) { return (+v).toFixed(1); };
-    /* persona: cabeza y hombros, apoyada en la línea "base" */
-    function person(cx, base, op) {
-      return '<g fill="currentColor" stroke="none" opacity="' + op + '">' +
-        '<circle cx="' + cx + '" cy="' + (base - 27) + '" r="7"/>' +
-        '<path d="M' + (cx - 12) + " " + base + "C" + (cx - 12) + " " + (base - 11) + " " + (cx - 7) + " " + (base - 16) + " " + cx + " " + (base - 16) +
-        "C" + (cx + 7) + " " + (base - 16) + " " + (cx + 12) + " " + (base - 11) + " " + (cx + 12) + " " + base + 'Z"/></g>';
-    }
-    /* rectángulo con solo las esquinas de arriba redondeadas */
-    function topRound(x, y, w, h, r) {
-      r = Math.min(r, h, w / 2);
-      return "M" + f1(x) + " " + f1(y + h) + "V" + f1(y + r) + "Q" + f1(x) + " " + f1(y) + " " + f1(x + r) + " " + f1(y) +
-        "H" + f1(x + w - r) + "Q" + f1(x + w) + " " + f1(y) + " " + f1(x + w) + " " + f1(y + r) + "V" + f1(y + h) + "Z";
-    }
-    if (name === "impuestos") {
-      /* progresividad: a mayor ingreso (columna más alta), mayor parte va a impuestos (tramo sólido) */
-      var hs = [36, 54, 74, 96, 120], tx = [0.04, 0.09, 0.16, 0.25, 0.36];
-      for (var i = 0; i < 5; i++) {
-        var x = 22 + i * 42, w = 28, h = hs[i], y = 128 - h, t = Math.round(h * tx[i]);
-        s += '<path d="' + topRound(x, y, w, h, 5) + '" fill="currentColor" fill-opacity=".22" stroke="none"/>';
-        s += '<path d="' + topRound(x, y, w, t, 5) + '" fill="currentColor" stroke="none"/>';
-      }
-      s += '<path d="M12 129H228" stroke-width="2" opacity=".4"/>';
-    } else if (name === "desigualdad") {
-      /* de las personas al ingreso: cada quinto de la población (arriba, partes iguales)
-         y la parte del ingreso que recibe (abajo); el quinto más rico se queda con más de la mitad */
-      var sh = [5, 9, 13, 20, 53];
-      var x0 = 16, w = 208, gap = 3, slot = w / 5, yt = 44, yb = 116, xb = x0, wb = w - gap * 4;
-      for (var j = 0; j < 5; j++) {
-        var cx = x0 + slot * (j + 0.5), ta = cx - 13, tb = cx + 13;
-        var ba = xb, bb = xb + wb * sh[j] / 100; xb = bb + gap;
-        var top = j === 4, ym = (yt + yb) / 2;
-        s += '<path d="M' + f1(ta) + " " + yt + "C" + f1(ta) + " " + ym + " " + f1(ba) + " " + ym + " " + f1(ba) + " " + yb +
-          "L" + f1(bb) + " " + yb + "C" + f1(bb) + " " + ym + " " + f1(tb) + " " + ym + " " + f1(tb) + " " + yt +
-          'Z" fill="currentColor" fill-opacity="' + (top ? 0.8 : 0.12 + 0.05 * j) + '" stroke="none"/>';
-        s += '<rect x="' + f1(ba) + '" y="' + yb + '" width="' + f1(bb - ba) + '" height="12" rx="3" fill="currentColor" stroke="none" opacity="' + (top ? 1 : 0.45) + '"/>';
-        s += person(cx, 40, top ? 1 : 0.45);
-      }
-    } else if (name === "movilidad") {
-      /* la escalera social: los padres en un peldaño bajo, sus hijos más arriba */
-      var L = 56, R = 90;
-      s += '<path d="M' + L + ' 12V132M' + R + ' 12V132" stroke-width="4"/>';
-      [30, 54, 78, 102, 126].forEach(function (y) {
-        s += '<path d="M' + L + " " + y + "H" + R + '" stroke-width="3" opacity=".5"/>';
-      });
-      /* peldaños extendidos donde están las personas */
-      s += '<path d="M' + R + ' 126H166" stroke-width="3" opacity=".5"/>' +
-        '<path d="M' + R + ' 54H166" stroke-width="3"/>';
-      s += person(130, 123, 0.45) + person(130, 51, 1);
-      /* flecha: de una generación a la siguiente */
-      s += '<path d="M152 108C182 102 184 50 154 38" stroke-width="3"/>' +
-        '<path d="M159 45.5L154 38L162.8 35.9" stroke-width="3"/>';
-    }
-    return s + "</svg>";
-  };
-  T.fillGlyphs = function () {
-    document.querySelectorAll("[data-glyph]").forEach(function (n) { n.innerHTML = T.glyph(n.getAttribute("data-glyph")); });
-  };
+
 })();

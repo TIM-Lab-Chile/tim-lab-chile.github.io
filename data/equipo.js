@@ -11,6 +11,9 @@
                 las iniciales.
    - bio:       breve reseña { es, en } (opcional; hoy solo la usa el director).
    - web:       página personal (opcional).
+   - lineas:    (opcional) líneas en que la persona quiere aparecer, p. ej.
+                ["desigualdad"]. Si no se indica, se deducen de sus
+                publicaciones.
    - firmas:    cómo aparece su nombre en la lista de autores de
                 data/publicaciones.js. Sirve para destacarle en negrita y
                 para calcular en qué líneas trabaja.
@@ -50,10 +53,11 @@ TIM.equipo = [
     nombre: "Diego Vásquez D.",
     grupo: "academicos",
     cargo: { es: "Académico", en: "Faculty researcher" },
-    afiliacion: { es: "Académico, Universidad Andrés Bello", en: "Faculty, Universidad Andrés Bello" },
+    afiliacion: { es: "Profesor asistente, Facultad de Economía y Negocios, Universidad Andrés Bello", en: "Assistant Professor, School of Economics and Business, Universidad Andrés Bello" },
     formacion: { es: "Ph.D. en Desarrollo Inclusivo y Sostenible, Universidad Loyola", en: "Ph.D. in Inclusive and Sustainable Development, Universidad Loyola" },
     foto: "assets/img/equipo/diego-vasquez.jpg",
     web: "",
+    lineas: ["desigualdad"],
     firmas: ["D. Vásquez Díaz"]
   },
   {
@@ -98,7 +102,7 @@ TIM.equipo = [
     formacion: { es: "", en: "" },
     foto: "assets/img/equipo/marcelo-montes.jpg",
     web: "",
-    firmas: []
+    firmas: ["M. Montes Muñoz"]
   },
   {
     id: "javiera-parada",
@@ -130,7 +134,7 @@ TIM.equipo = [
     afiliacion: { es: "Magíster en Economía, FEN, Universidad de Chile", en: "M.A. in Economics, FEN, Universidad de Chile" },
     formacion: { es: "", en: "" },
     foto: "assets/img/equipo/bastian-castro.jpg",
-    web: "",
+    web: "https://bcastronofal.github.io",
     firmas: ["B. Castro Nofal"]
   },
   {
@@ -153,7 +157,7 @@ TIM.equipo = [
     formacion: { es: "", en: "" },
     foto: "assets/img/equipo/roberto-jara.jpg",
     web: "",
-    firmas: []
+    firmas: ["R. Jara Quintanilla"]
   },
   {
     id: "elias-nunez",

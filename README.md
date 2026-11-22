@@ -3,7 +3,7 @@
 Sitio estático (HTML, CSS y JavaScript, sin dependencias externas) pensado para
 publicarse gratis en **GitHub Pages**. Está en español e inglés: el botón ES | EN
 de la cabecera cambia el idioma y el sitio recuerda la elección. El fondo es
-blanco con el azul oscuro del sitio original (#0d0e55) y los colores fijos de
+blanco con azul marino (#08093a) y los colores fijos de
 cada línea. La tipografía es Geologica (licencia libre OFL, incluida en
 `assets/fonts/`).
 
@@ -37,50 +37,37 @@ ejecuta `python -m http.server`; luego entra a `http://localhost:8000`.
 
 ---
 
-## 2. Publicar en GitHub, paso a paso
+## 2. Publicar en GitHub
 
-### 2.1 Crear tu cuenta personal
-1. Entra a <https://github.com/signup> y crea una cuenta con tu correo.
-   GitHub no permite compartir una misma cuenta entre varias personas, por eso
-   cada persona usa la suya.
-2. Activa la verificación en dos pasos: **Settings → Password and authentication
-   → Two-factor authentication**. Usa una app autenticadora y guarda los códigos
-   de recuperación en un lugar seguro.
+### 2.1 Dónde está el sitio
+- Organización en GitHub: **tim-lab-chile** (con guiones).
+- Repositorio: **tim-lab-chile.github.io**. El nombre del repositorio debe ser
+  exactamente el de la organización seguido de `.github.io`; así el sitio queda
+  en la dirección principal **<https://tim-lab-chile.github.io>**.
+- Si el repositorio se llama distinto (por ejemplo `timlab-chile.github.io`),
+  GitHub lo publica en una subcarpeta (`…github.io/timlab-chile.github.io/`): la
+  página de error sale sin diseño, `robots.txt` no funciona y la vista previa al
+  compartir el enlace no muestra imagen. Para arreglarlo: **Settings → General →
+  Repository name**, escribe `tim-lab-chile.github.io` y pulsa **Rename**.
 
-### 2.2 Crear la organización del TIM
-1. Arriba a la derecha, botón **+** → **New organization** → plan **Free**.
-2. Nombre: `timlab-chile`. Correo de contacto: `timlabchile@gmail.com`.
-   Indica que pertenece a tu cuenta personal.
-3. En **People** invita como segundo *Owner* a Pablo u otra persona del lab, para
-   que el sitio no dependa de una sola cuenta.
+### 2.2 Subir una versión nueva
+1. En el repositorio, pulsa **Add file → Upload files**.
+2. Abre esta carpeta en tu computador, selecciona **todo su contenido** (no la
+   carpeta en sí) y arrástralo a la ventana de GitHub. Las carpetas `assets` y
+   `data` se suben con su estructura.
+3. Escribe un mensaje como "Revisión de noviembre" y pulsa **Commit changes**.
+4. GitHub reemplaza los archivos que tienen el mismo nombre y agrega los
+   nuevos, pero **no borra** los que ya no existen: esos se eliminan a mano
+   (abre el archivo → menú **⋯** → **Delete file**).
+5. En la pestaña **Actions** verás "pages build and deployment". Cuando aparezca
+   el check verde (uno o dos minutos), el sitio está actualizado. Abre
+   <https://tim-lab-chile.github.io> y recarga con **Ctrl + F5**.
 
-### 2.3 Crear el repositorio
-1. Dentro de la organización: **Repositories → New repository**.
-2. Nombre exacto: `timlab-chile.github.io`. Visibilidad: **Public**
-   (GitHub Pages es gratis solo en repositorios públicos; todo lo que subas será
-   visible, así que no subas borradores ni material interno).
-3. No marques ninguna casilla (README, .gitignore, licencia). Crear.
+`.nojekyll` ya está en el repositorio; no hace falta volver a subirlo (GitHub
+no deja arrastrar archivos ocultos; si alguna vez se borra, créalo con **Add
+file → Create new file**, nombre `.nojekyll`, sin contenido).
 
-### 2.4 Subir los archivos
-1. En el repositorio vacío, haz clic en **uploading an existing file**.
-2. Abre esta carpeta, selecciona **todo su contenido** (no la carpeta en sí) y
-   arrástralo a la ventana de GitHub. Las carpetas `assets` y `data` se suben con
-   su estructura. Confirma que `.nojekyll` aparezca en la lista (en Windows,
-   activa *Ver → Elementos ocultos* si no lo ves).
-3. Escribe un mensaje como "Primera versión del sitio" y pulsa **Commit changes**.
-
-### 2.5 Activar GitHub Pages
-1. En el repositorio: **Settings → Pages**.
-2. En *Build and deployment* elige **Deploy from a branch**, rama **main**,
-   carpeta **/ (root)**, y guarda.
-3. Espera uno o dos minutos. El sitio queda en <https://timlab-chile.github.io>.
-   En la pestaña **Actions** puedes ver si la publicación terminó.
-
-> **Si usas otro nombre** para la organización, busca `timlab-chile.github.io`
-> en los archivos `.html` y reemplázalo por la dirección real. Aparece en las
-> etiquetas que usan Google y las redes sociales para mostrar la vista previa.
-
-### 2.6 Versión preliminar y ronda de ideas
+### 2.3 Versión preliminar y ronda de ideas
 Mientras el equipo revisa, el sitio muestra arriba una franja que dice
 "Versión preliminar" y pide a Google no indexarlo, para que el borrador no
 aparezca en búsquedas.
@@ -88,13 +75,17 @@ aparezca en búsquedas.
 - Para que la franja tenga un botón **Deja tus ideas**, pega el enlace del
   formulario o documento compartido en `comentarios` dentro de `data/sitio.js`.
 - Cuando el sitio esté listo: en `data/sitio.js` cambia `preliminar: true` por
-  `preliminar: false`, y borra `robots.txt` del repositorio (abre el archivo →
-  menú **⋯** → **Delete file**).
+  `preliminar: false`, y borra `robots.txt` del repositorio.
 
-Puedes cambiar el sitio todas las veces que quieras: cada **Commit changes**
-lo actualiza en uno o dos minutos y la dirección no cambia. Al subir una
-versión nueva arrastrando la carpeta, GitHub reemplaza los archivos con el
-mismo nombre pero **no borra** los que ya no existen; esos se eliminan a mano.
+### 2.4 Si hubiera que crear todo de nuevo
+1. Cada persona usa su propia cuenta de GitHub, con verificación en dos pasos
+   (**Settings → Password and authentication**).
+2. **+ → New organization → Free**. En **People**, deja al menos dos *Owners*
+   (por ejemplo, Pablo y quien administre el sitio).
+3. **Repositories → New repository**, nombre `<organización>.github.io`,
+   **Public**, sin marcar ninguna casilla.
+4. Sube los archivos como en 2.2 y crea `.nojekyll` como se explica arriba.
+5. **Settings → Pages → Deploy from a branch**, rama **main**, carpeta **/ (root)**.
 
 ---
 
@@ -114,22 +105,39 @@ Para que un autor del TIM aparezca destacado, escribe su nombre exactamente
 igual que en el campo `firmas` de `data/equipo.js` (por ejemplo,
 `"P. Gutiérrez Cubillos"`).
 
+Los campos `revista` y `detalle` aceptan texto simple o `{ es: "...", en: "..." }`
+cuando cambian según el idioma (por ejemplo, "Documento de trabajo" / "Working
+paper"). Si el resumen no es el abstract de los autores, anótalo en
+`nota_sitio` (no se muestra) para reemplazarlo después. Cuando un documento de
+trabajo se publica en una revista, actualiza el mismo bloque (título, revista,
+detalle, año, `tipo: "articulo"` y enlace al DOI) sin cambiar su `id`, para que
+los enlaces del sitio sigan funcionando.
+
 ### Agregar o cambiar a una persona del equipo
 1. Sube su foto a `assets/img/equipo/` (vertical, proporción 4:5, idealmente
    560 × 700 px, en `.jpg`). En GitHub: entra a la carpeta → **Add file → Upload files**.
+   Opcional: sube también una versión cuadrada de 144 × 144 px con el mismo
+   nombre a `assets/img/equipo/mini/` (se usa en las fotos chicas y carga más
+   rápido). Si no existe, el sitio usa la foto grande.
 2. Edita `data/equipo.js` y copia el bloque de alguien del mismo grupo.
 
 ### Agregar una noticia
-Sube la foto (horizontal) a `assets/img/noticias/` y agrega un bloque al inicio
-de `data/noticias.js`. Los párrafos van entre comillas y separados por comas.
+Agrega un bloque al inicio de `data/noticias.js` (las instrucciones de cada
+campo están al comienzo del archivo). Los párrafos van entre comillas y
+separados por comas. Tipos posibles: `publicacion`, `seminario`,
+`conferencia`, `prensa`, `columna` u `otro`. Si no sabes el día exacto, la
+fecha puede ser solo `"AAAA-MM"`. La foto es opcional: súbela (horizontal) a
+`assets/img/noticias/`; sin foto, la tarjeta muestra el año y el ícono de la
+línea de investigación. La página de noticias tiene filtros por tipo.
 Cada noticia aparece como una tarjeta; al hacer clic se abre el texto completo
 en una ventana. La portada muestra las tres más recientes. Cada noticia tiene su
 propio enlace (`noticias.html#id-de-la-noticia`) para compartirla.
 
 ### Cambiar los hallazgos de la portada
 Las tres tarjetas de colores de "Lo que muestra nuestra investigación" están en
-`index.html`. Cada uno tiene su texto en español y en inglés, y un enlace a la
-publicación de origen.
+`index.html`. Cada una tiene su texto en español y en inglés, y un enlace a la
+publicación de origen (`publicaciones.html#pub-<id>` abre esa publicación con
+su resumen desplegado).
 
 ### Actualizar el mapa de movilidad por región
 Los valores están en `data/movilidad-regional.js`, con la fuente y la
@@ -180,9 +188,9 @@ Si una sección queda vacía, revisa el último cambio. En GitHub, la pestaña
 3. En el panel de NIC Chile, configura los registros DNS que indica la
    documentación de GitHub Pages ("Managing a custom domain for your GitHub
    Pages site"). Normalmente son cuatro registros `A` para el dominio principal
-   y un `CNAME` de `www` hacia `timlab-chile.github.io`.
+   y un `CNAME` de `www` hacia `tim-lab-chile.github.io`.
 4. Cuando GitHub confirme el dominio, activa **Enforce HTTPS**.
-5. Reemplaza `https://timlab-chile.github.io` por el nuevo dominio en los
+5. Reemplaza `https://tim-lab-chile.github.io` por el nuevo dominio en los
    archivos `.html` (búsqueda y reemplazo).
 
 ---
@@ -190,6 +198,14 @@ Si una sección queda vacía, revisa el último cambio. En GitHub, la pestaña
 ## 5. Antes de publicar, revisar
 
 - Fotos del equipo: confirmar que cada foto corresponde a la persona correcta.
+- Noticias: se agregaron 19 a partir de notas de la FEN, la U. de Chile,
+  prensa y LinkedIn (revisión de noviembre de 2026). Los textos son propios;
+  conviene que cada protagonista revise la suya.
+- Publicaciones: en la revisión de noviembre de 2026 se corrigieron datos de 26
+  entradas contra Crossref, IDEAS y las editoriales, y se agregaron 3 nuevas.
+  Pendiente de confirmar: el año de "Chotikapanich Meets Pareto" (SSRN lo
+  registra en 2023; el sitio dice 2025) y los resúmenes marcados con
+  `nota_sitio`.
 - Publicaciones: los resúmenes en español son traducciones; conviene que los
   autores las revisen. Se omitieron "Structural barriers to long-term
   productivity growth…" (2013), que no tenía enlace ni resumen verificable, y

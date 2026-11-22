@@ -20,7 +20,7 @@ TIM.sitio = {
   linkedin: "",    // ej: "https://www.linkedin.com/company/usuario/"
   x: "",           // ej: "https://x.com/usuario"
   direccion: {
-    es: "Facultad de Economía y Negocios, Universidad de Chile. Diagonal Paraguay 257, Santiago.",
-    en: "School of Economics and Business, Universidad de Chile. Diagonal Paraguay 257, Santiago, Chile."
+    es: "Diagonal Paraguay 257, Santiago, Chile.",
+    en: "Diagonal Paraguay 257, Santiago, Chile."
   }
 };

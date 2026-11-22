@@ -15,7 +15,10 @@
   function readLang() {
     try {
       var q = new URLSearchParams(location.search).get("lang");
-      if (q === "es" || q === "en") return q;
+      if (q === "es" || q === "en") {
+        try { localStorage.setItem(LANG_KEY, q); } catch (e) {}
+        return q;
+      }
     } catch (e) {}
     try {
       var s = localStorage.getItem(LANG_KEY);
@@ -44,6 +47,10 @@
       b.setAttribute("aria-pressed", String(b.getAttribute("data-set-lang") === l));
     });
     if (T._page && T._page.title) document.title = T.t(T._page.title);
+    /* etiquetas accesibles bilingües: data-aria-es / data-aria-en */
+    document.querySelectorAll("[data-aria-es]").forEach(function (n) {
+      n.setAttribute("aria-label", n.getAttribute("data-aria-" + l) || n.getAttribute("data-aria-es"));
+    });
     langListeners.forEach(function (fn) { try { fn(l); } catch (e) { console.error(e); } });
   };
   /* t({es, en}) devuelve el texto del idioma activo */
@@ -60,6 +67,8 @@
   T.pct = function (x, d) { return T.fmt(x * 100, d == null ? 0 : d) + "%"; };
   T.date = function (iso) {
     var p = iso.split("-").map(Number);
+    /* "AAAA-MM" (sin día) se muestra como mes y año */
+    if (p.length === 2) return new Intl.DateTimeFormat(T.locale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(p[0], p[1] - 1, 15, 12)));
     var dt = new Date(Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1, 12));
     return new Intl.DateTimeFormat(T.locale(), { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(dt);
   };
@@ -82,10 +91,76 @@
     documento: { es: "Documento de trabajo", en: "Working paper",   plural: { es: "Documentos de trabajo", en: "Working papers" } },
     tesis:     { es: "Tesis",                en: "Thesis",          plural: { es: "Tesis",                 en: "Theses" } }
   };
+  /* ==================================================================
+     Íconos de las líneas (portada, tarjetas de noticias) (dibujados, toman el color del texto)
+     ================================================================== */
+  T.glyph = function (name) {
+    var s = '<svg viewBox="0 0 240 140" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">';
+    var f1 = function (v) { return (+v).toFixed(1); };
+    /* persona: cabeza y hombros, apoyada en la línea "base" */
+    function person(cx, base, op) {
+      return '<g fill="currentColor" stroke="none" opacity="' + op + '">' +
+        '<circle cx="' + cx + '" cy="' + (base - 27) + '" r="7"/>' +
+        '<path d="M' + (cx - 12) + " " + base + "C" + (cx - 12) + " " + (base - 11) + " " + (cx - 7) + " " + (base - 16) + " " + cx + " " + (base - 16) +
+        "C" + (cx + 7) + " " + (base - 16) + " " + (cx + 12) + " " + (base - 11) + " " + (cx + 12) + " " + base + 'Z"/></g>';
+    }
+    /* rectángulo con solo las esquinas de arriba redondeadas */
+    function topRound(x, y, w, h, r) {
+      r = Math.min(r, h, w / 2);
+      return "M" + f1(x) + " " + f1(y + h) + "V" + f1(y + r) + "Q" + f1(x) + " " + f1(y) + " " + f1(x + r) + " " + f1(y) +
+        "H" + f1(x + w - r) + "Q" + f1(x + w) + " " + f1(y) + " " + f1(x + w) + " " + f1(y + r) + "V" + f1(y + h) + "Z";
+    }
+    if (name === "impuestos") {
+      /* progresividad: a mayor ingreso (columna más alta), mayor parte va a impuestos (tramo sólido) */
+      var hs = [36, 54, 74, 96, 120], tx = [0.04, 0.09, 0.16, 0.25, 0.36];
+      for (var i = 0; i < 5; i++) {
+        var x = 22 + i * 42, w = 28, h = hs[i], y = 128 - h, t = Math.round(h * tx[i]);
+        s += '<path d="' + topRound(x, y, w, h, 5) + '" fill="currentColor" fill-opacity=".22" stroke="none"/>';
+        s += '<path d="' + topRound(x, y, w, t, 5) + '" fill="currentColor" stroke="none"/>';
+      }
+      s += '<path d="M12 129H228" stroke-width="2" opacity=".4"/>';
+    } else if (name === "desigualdad") {
+      /* de las personas al ingreso: cada quinto de la población (arriba, partes iguales)
+         y la parte del ingreso que recibe (abajo); el quinto más rico se queda con más de la mitad */
+      var sh = [5, 9, 13, 20, 53];
+      var x0 = 16, w = 208, gap = 3, slot = w / 5, yt = 44, yb = 116, xb = x0, wb = w - gap * 4;
+      for (var j = 0; j < 5; j++) {
+        var cx = x0 + slot * (j + 0.5), ta = cx - 13, tb = cx + 13;
+        var ba = xb, bb = xb + wb * sh[j] / 100; xb = bb + gap;
+        var top = j === 4, ym = (yt + yb) / 2;
+        s += '<path d="M' + f1(ta) + " " + yt + "C" + f1(ta) + " " + ym + " " + f1(ba) + " " + ym + " " + f1(ba) + " " + yb +
+          "L" + f1(bb) + " " + yb + "C" + f1(bb) + " " + ym + " " + f1(tb) + " " + ym + " " + f1(tb) + " " + yt +
+          'Z" fill="currentColor" fill-opacity="' + (top ? 0.8 : 0.12 + 0.05 * j) + '" stroke="none"/>';
+        s += '<rect x="' + f1(ba) + '" y="' + yb + '" width="' + f1(bb - ba) + '" height="12" rx="3" fill="currentColor" stroke="none" opacity="' + (top ? 1 : 0.45) + '"/>';
+        s += person(cx, 40, top ? 1 : 0.45);
+      }
+    } else if (name === "movilidad") {
+      /* la escalera social: los padres en un peldaño bajo, sus hijos más arriba */
+      var L = 56, R = 90;
+      s += '<path d="M' + L + ' 12V132M' + R + ' 12V132" stroke-width="4"/>';
+      [30, 54, 78, 102, 126].forEach(function (y) {
+        s += '<path d="M' + L + " " + y + "H" + R + '" stroke-width="3" opacity=".5"/>';
+      });
+      /* peldaños extendidos donde están las personas */
+      s += '<path d="M' + R + ' 126H166" stroke-width="3" opacity=".5"/>' +
+        '<path d="M' + R + ' 54H166" stroke-width="3"/>';
+      s += person(130, 123, 0.45) + person(130, 51, 1);
+      /* flecha: de una generación a la siguiente */
+      s += '<path d="M152 108C182 102 184 50 154 38" stroke-width="3"/>' +
+        '<path d="M159 45.5L154 38L162.8 35.9" stroke-width="3"/>';
+    }
+    return s + "</svg>";
+  };
+  T.fillGlyphs = function () {
+    document.querySelectorAll("[data-glyph]").forEach(function (n) { n.innerHTML = T.glyph(n.getAttribute("data-glyph")); });
+  };
+
   T.tiposNoticia = {
     seminario:   { es: "Seminario",   en: "Seminar" },
     conferencia: { es: "Conferencia", en: "Conference" },
     prensa:      { es: "Prensa",      en: "Press" },
+    publicacion: { es: "Publicación", en: "Publication" },
+    columna:     { es: "Columna",     en: "Op-ed" },
     otro:        { es: "Actividad",   en: "Activity" }
   };
 
@@ -147,16 +222,16 @@
     el.className = "site-header";
     el.innerHTML =
       '<div class="wrap"><div class="header-row">' +
-        '<a class="brand" href="index.html" aria-label="TIM Lab Chile, inicio">' + T.logo +
+        '<a class="brand" href="index.html" data-aria-es="TIM Lab Chile, inicio" data-aria-en="TIM Lab Chile, home" aria-label="' + T.tt("TIM Lab Chile, inicio", "TIM Lab Chile, home") + '">' + T.logo +
           '<span class="brand-name">TIM Lab <span>Chile</span></span></a>' +
-        '<nav class="nav" aria-label="' + T.tt("Principal", "Main") + '">' + links + "</nav>" +
+        '<nav class="nav" data-aria-es="Principal" data-aria-en="Main" aria-label="' + T.tt("Principal", "Main") + '">' + links + "</nav>" +
         '<button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-nav">' + bi("Menú", "Menu") + "</button>" +
         '<div class="lang" role="group" aria-label="Idioma / Language">' +
           '<button type="button" data-set-lang="es" aria-pressed="' + (T.lang === "es") + '" lang="es">ES</button>' +
           '<button type="button" data-set-lang="en" aria-pressed="' + (T.lang === "en") + '" lang="en">EN</button>' +
         "</div>" +
       "</div>" +
-      '<nav class="mobile-nav" id="mobile-nav" data-open="false" aria-label="' + T.tt("Principal", "Main") + '">' +
+      '<nav class="mobile-nav" id="mobile-nav" data-open="false" data-aria-es="Menú principal" data-aria-en="Main menu" aria-label="' + T.tt("Menú principal", "Main menu") + '">' +
         '<a href="index.html"' + (active === "inicio" ? ' aria-current="page"' : "") + ">" + bi("Inicio", "Home") + "</a>" + links +
       "</nav></div>";
 
@@ -165,10 +240,17 @@
     });
     var btn = el.querySelector(".menu-btn");
     var mob = el.querySelector(".mobile-nav");
-    btn.addEventListener("click", function () {
-      var open = mob.getAttribute("data-open") !== "true";
+    function setMenu(open) {
       mob.setAttribute("data-open", String(open));
       btn.setAttribute("aria-expanded", String(open));
+      btn.innerHTML = open ? bi("Cerrar", "Close") : bi("Menú", "Menu");
+    }
+    btn.addEventListener("click", function () { setMenu(mob.getAttribute("data-open") !== "true"); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && mob.getAttribute("data-open") === "true") { setMenu(false); btn.focus(); }
+    });
+    document.addEventListener("click", function (e) {
+      if (mob.getAttribute("data-open") === "true" && !el.contains(e.target)) setMenu(false);
     });
   }
 
@@ -226,7 +308,7 @@
         "</div>" +
       "</div>" +
       '<div class="footer-bottom"><span>© ' + new Date().getFullYear() + " TIM Lab Chile</span>" +
-        "<span>" + bi("Facultad de Economía y Negocios, Universidad de Chile", "School of Economics and Business, Universidad de Chile") + "</span></div>" +
+        '<a href="#top" class="to-top">' + bi("Volver arriba ↑", "Back to top ↑") + "</a></div>" +
       "</div>";
   }
 
@@ -246,6 +328,8 @@
         p.lineas.forEach(function (l) { if (l !== "otros") counts[l] = (counts[l] || 0) + 1; });
       }
     });
+    /* si la persona eligió sus líneas en data/equipo.js (campo "lineas"), se respetan */
+    if (m.lineas && m.lineas.length) return m.lineas.slice();
     return ["impuestos", "desigualdad", "movilidad"].filter(function (l) { return counts[l]; });
   };
   T.membersInLine = function (linea) {
@@ -256,7 +340,7 @@
       if (p.lineas.indexOf(linea) < 0) return;
       p.autores.forEach(function (a) {
         var m = idx[a];
-        if (m && !seen[m.id]) { seen[m.id] = 1; out.push(m); }
+        if (m && !seen[m.id] && (!m.lineas || m.lineas.indexOf(linea) >= 0)) { seen[m.id] = 1; out.push(m); }
       });
     });
     var order = (T.equipo || []).map(function (m) { return m.id; });
@@ -324,11 +408,17 @@
     el.innerHTML = html;
   };
 
+  /* miniatura cuadrada de 144 px (assets/img/equipo/mini/) para las fotos chicas */
+  function miniFoto(src) { return String(src).replace("/equipo/", "/equipo/mini/"); }
+  /* si falta la miniatura (persona nueva), se usa la foto original */
+  function miniAttrs(src) {
+    return ' src="' + T.esc(miniFoto(src)) + '" onerror="this.onerror=null;this.src=\'' + T.esc(src) + '\'"';
+  }
   T.renderTeamStrip = function (sel) {
     var el = document.querySelector(sel);
     if (!el) return;
     el.innerHTML = (T.equipo || []).filter(function (m) { return m.foto; }).map(function (m) {
-      return '<a href="nosotros.html#' + T.esc(m.id) + '" title="' + T.esc(m.nombre) + '"><img src="' + T.esc(m.foto) + '" alt="' + T.esc(m.nombre) + '" loading="lazy" width="56" height="56"></a>';
+      return '<a href="nosotros.html#' + T.esc(m.id) + '" title="' + T.esc(m.nombre) + '"><img' + miniAttrs(m.foto) + ' alt="' + T.esc(m.nombre) + '" loading="lazy" width="56" height="56"></a>';
     }).join("");
   };
 
@@ -336,7 +426,7 @@
     var el = document.querySelector(sel);
     if (!el) return;
     el.innerHTML = list.map(function (m) {
-      var img = m.foto ? '<img src="' + T.esc(m.foto) + '" alt="" loading="lazy">' : '<span class="ph"></span>';
+      var img = m.foto ? '<img' + miniAttrs(m.foto) + ' alt="" loading="lazy" width="44" height="44">' : '<span class="ph"></span>';
       return '<a class="person-mini" href="nosotros.html#' + T.esc(m.id) + '">' + img +
         "<span><strong>" + T.esc(m.nombre) + "</strong><small>" + bi(T.esc(m.cargo.es), T.esc(m.cargo.en)) + "</small></span></a>";
     }).join("");
@@ -394,7 +484,7 @@
         "<span>" + bi(tipo.es, tipo.en) + "</span></div>" +
       '<h3 class="pub-title" lang="' + lang + '">' + (p.enlace ? '<a href="' + T.esc(p.enlace) + '" target="_blank" rel="noopener">' + T.esc(p.titulo) + "</a>" : T.esc(p.titulo)) + "</h3>" +
       '<p class="pub-authors">' + authorsHTML(p) + "</p>" +
-      '<p class="pub-venue"><i>' + T.esc(p.revista) + "</i>" + (p.detalle ? ", " + T.esc(p.detalle) : "") + "</p>" +
+      '<p class="pub-venue"><i>' + biText(p.revista) + "</i>" + (p.detalle ? ", " + biText(p.detalle) : "") + "</p>" +
       '<div class="pub-actions">' +
         (p.enlace ? '<a href="' + T.esc(p.enlace) + '" target="_blank" rel="noopener">' + bi("Ver publicación", "View publication") + "</a>" : "") +
         '<button type="button" class="linklike" data-cite="' + T.esc(p.id) + '">' + bi("Copiar cita", "Copy citation") + "</button>" +
@@ -402,7 +492,22 @@
       "</div></article>";
   };
 
+  /* Cambia el texto de un botón por unos segundos y lo restaura (aunque se pulse varias veces) */
+  function flashLabel(b, es, en, okEs, okEn) {
+    if (!b._orig) b._orig = [es && es.textContent, en && en.textContent];
+    if (es) es.textContent = okEs;
+    if (en) en.textContent = okEn;
+    clearTimeout(b._flashT);
+    b._flashT = setTimeout(function () { if (es) es.textContent = b._orig[0]; if (en) en.textContent = b._orig[1]; }, 1800);
+  }
+
   /* Cita en formato APA a partir de los datos de la publicación */
+  /* Campos que pueden ser texto simple o { es, en } (p. ej. "Documento de trabajo" / "Working paper") */
+  function biText(v) {
+    if (v && typeof v === "object") return v.es === v.en ? T.esc(v.es) : bi(T.esc(v.es), T.esc(v.en));
+    return T.esc(v || "");
+  }
+  function biPlain(v) { return v && typeof v === "object" ? v.es + " " + v.en : (v || ""); }
   function apaName(a) {
     if (a === "et al.") return a;
     var parts = a.split(" ");
@@ -419,9 +524,10 @@
     var who;
     if (etal) who = names.join(", ") + ", et al.";
     else if (names.length === 1) who = names[0];
-    else who = names.slice(0, -1).join(", ") + (names.length > 2 ? ", " : " ") + amp + " " + names[names.length - 1];
+    else who = names.slice(0, -1).join(", ") + (T.lang === "en" || names.length > 2 ? ", " : " ") + amp + " " + names[names.length - 1];
+    if (T.lang !== "en" && names.length > 2) who = names.slice(0, -1).join(", ") + " y " + names[names.length - 1];
     var title = p.titulo.replace(/[.\s]+$/, "");
-    var venue = p.revista + (p.detalle ? ", " + p.detalle : "");
+    var venue = T.t(p.revista) + (p.detalle ? ", " + T.t(p.detalle) : "");
     return who + " (" + p.anio + "). " + title + ". " + venue + "." + (p.enlace ? " " + p.enlace : "");
   };
   document.addEventListener("click", function (e) {
@@ -431,11 +537,7 @@
     if (!p) return;
     var text = T.citeText(p);
     var es = b.querySelector('[data-l="es"]'), en = b.querySelector('[data-l="en"]');
-    function flash(okEs, okEn) {
-      var oe = es.textContent, oen = en.textContent;
-      es.textContent = okEs; en.textContent = okEn;
-      setTimeout(function () { es.textContent = oe; en.textContent = oen; }, 1800);
-    }
+    function flash(okEs, okEn) { flashLabel(b, es, en, okEs, okEn); }
     function fallback() { flash("No se pudo copiar", "Could not copy"); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () { flash("Cita copiada", "Citation copied"); }, fallback);
@@ -514,7 +616,7 @@
         if (state.linea !== "todas" && p.lineas.indexOf(state.linea) < 0) return false;
         if (state.tipo !== "todos" && p.tipo !== state.tipo) return false;
         if (q) {
-          var hay = norm([p.titulo, p.autores.join(" "), p.revista, p.anio, (p.resumen && p.resumen.es) || "", (p.resumen && p.resumen.en) || ""].join(" "));
+          var hay = norm([p.titulo, p.autores.join(" "), biPlain(p.revista), p.anio, (p.resumen && p.resumen.es) || "", (p.resumen && p.resumen.en) || ""].join(" "));
           if (hay.indexOf(q) < 0) return false;
         }
         return true;
@@ -530,7 +632,9 @@
           '</p><button type="button" class="btn" id="f-reset">' + bi("Quitar filtros", "Clear filters") + "</button></div>";
         document.getElementById("f-reset").addEventListener("click", function () {
           state = { linea: "todas", tipo: "todos", q: "" };
-          typeEl.value = "todos"; qEl.value = ""; chips(); render();
+          typeEl.value = "todos"; qEl.value = "";
+          try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+          chips(); render();
         });
         return;
       }
@@ -543,14 +647,26 @@
       typeEl.querySelectorAll("option").forEach(function (o) { o.textContent = T.t({ es: o.getAttribute("data-es"), en: o.getAttribute("data-en") }); });
     }
     T.onLang(function () { syncPlaceholders(); render(); });
+    /* enlace directo a una publicación (#pub-id): se destaca y se abre su resumen */
+    function focusPub() {
+      var hh = (location.hash || "").replace("#", "");
+      if (hh.indexOf("pub-") !== 0) return;
+      var el = document.getElementById(hh);
+      if (!el) return;
+      var d = el.querySelector("details");
+      if (d) d.open = true;
+      el.scrollIntoView({ block: "start" });
+    }
     window.addEventListener("hashchange", function () {
       var hh = (location.hash || "").replace("#", "");
+      if (hh.indexOf("pub-") === 0) { focusPub(); return; }
       state.linea = T.lineas[hh] ? hh : "todas";
       chips(); render();
     });
     syncPlaceholders();
     chips();
     render();
+    focusPub();
   };
 
   /* Página de una línea de investigación */
@@ -579,19 +695,36 @@
   }
   T.dateBi = dateBi;
 
+  /* Portada de una noticia sin foto: fondo azul, año y tipo, y el ícono de su
+     línea de investigación (o de las tres, si abarca varias) en el color claro de cada una. */
+  var LINE_KEY = { impuestos: "tax", desigualdad: "ineq", movilidad: "mob" };
+  function newsCover(it, tipo) {
+    var ls = (it.lineas || []).filter(function (l) { return LINE_KEY[l]; });
+    var art = "";
+    if (ls.length === 1) art = '<span class="cover-art cover-art--one" style="color:var(--' + LINE_KEY[ls[0]] + '-l)">' + T.glyph(ls[0]) + "</span>";
+    else if (ls.length > 1) art = '<span class="cover-art cover-art--many">' + ls.map(function (l) {
+      return '<span style="color:var(--' + LINE_KEY[l] + '-l)">' + T.glyph(l) + "</span>";
+    }).join("") + "</span>";
+    /* bajo el año va la línea de investigación (el tipo ya aparece en la fecha de la tarjeta) */
+    var sub = ls.length ? bi(ls.map(function (l) { return T.lineas[l].es; }).join(" · "), ls.map(function (l) { return T.lineas[l].en; }).join(" · ")) : bi(tipo.es, tipo.en);
+    return '<div class="media media--none" aria-hidden="true">' + art +
+      '<span class="cover-text"><strong>' + it.fecha.slice(0, 4) + "</strong><span>" + sub + "</span></span></div>";
+  }
+
   /* Tarjetas compactas; el texto completo se abre en una ventana */
   function newsCard(it) {
     var tipo = T.tiposNoticia[it.tipo] || T.tiposNoticia.otro;
     var media = it.imagen
       ? '<img class="media" src="' + T.esc(it.imagen) + '" alt="" loading="lazy">'
-      : '<div class="media media--none" aria-hidden="true"><strong>' + it.fecha.slice(0, 4) + "</strong><span>" + bi(tipo.es, tipo.en) + "</span></div>";
-    return '<button type="button" class="news-card" data-news="' + T.esc(it.id) + '" aria-haspopup="dialog">' + media +
-      '<span class="body">' +
-        '<span class="news-meta"><span>' + dateBi(it.fecha) + "</span><span>" + bi(tipo.es, tipo.en) + "</span></span>" +
-        "<h3>" + bi(T.esc(it.titulo.es), T.esc(it.titulo.en)) + "</h3>" +
+      : newsCover(it, tipo);
+    /* tarjeta = artículo; el título es un botón que cubre toda la tarjeta (patrón accesible) */
+    return '<article class="news-card">' + media +
+      '<div class="body">' +
+        '<div class="news-meta"><span>' + dateBi(it.fecha) + "</span><span>" + bi(tipo.es, tipo.en) + "</span></div>" +
+        '<h3><button type="button" class="news-open" data-news="' + T.esc(it.id) + '" aria-haspopup="dialog">' + bi(T.esc(it.titulo.es), T.esc(it.titulo.en)) + "</button></h3>" +
         "<p>" + bi(T.esc(it.resumen.es), T.esc(it.resumen.en)) + "</p>" +
-        '<span class="read">' + bi("Leer más", "Read more") + "</span>" +
-      "</span></button>";
+        '<span class="read" aria-hidden="true">' + bi("Leer más", "Read more") + "</span>" +
+      "</div></article>";
   }
   function bindCards(el) {
     el.querySelectorAll("[data-news]").forEach(function (b) {
@@ -614,8 +747,38 @@
       return;
     }
     el.className = "news-grid";
-    el.innerHTML = items.map(newsCard).join("");
-    bindCards(el);
+    /* filtro por tipo de noticia */
+    var GROUPS = [
+      { id: "todas", es: "Todas", en: "All", tipos: null },
+      { id: "publicaciones", es: "Publicaciones", en: "Publications", tipos: ["publicacion"] },
+      { id: "eventos", es: "Seminarios y conferencias", en: "Seminars and conferences", tipos: ["seminario", "conferencia"] },
+      { id: "prensa", es: "Prensa y columnas", en: "Press and op-eds", tipos: ["prensa", "columna"] },
+      { id: "equipo", es: "Equipo", en: "Team", tipos: ["otro"] }
+    ];
+    var current = "todas";
+    var filterEl = document.getElementById("news-filter"), countEl = document.getElementById("news-count");
+    function inGroup(it, g) { return !g.tipos || g.tipos.indexOf(it.tipo) >= 0; }
+    function draw() {
+      var g = GROUPS.filter(function (x) { return x.id === current; })[0];
+      var list = items.filter(function (it) { return inGroup(it, g); });
+      el.innerHTML = list.map(newsCard).join("");
+      bindCards(el);
+      if (countEl) countEl.innerHTML = bi(list.length === 1 ? "1 noticia" : list.length + " noticias", list.length === 1 ? "1 item" : list.length + " items");
+    }
+    if (filterEl) {
+      filterEl.innerHTML = GROUPS.filter(function (g) { return items.some(function (it) { return inGroup(it, g); }); }).map(function (g) {
+        var n = items.filter(function (it) { return inGroup(it, g); }).length;
+        return '<button type="button" class="chip" data-g="' + g.id + '" aria-pressed="' + (g.id === current) + '">' + bi(g.es, g.en) + ' <span class="n">' + n + "</span></button>";
+      }).join("");
+      filterEl.querySelectorAll(".chip").forEach(function (b) {
+        b.addEventListener("click", function () {
+          current = b.getAttribute("data-g");
+          filterEl.querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+          draw();
+        });
+      });
+    }
+    draw();
     function fromHash() {
       var h = (location.hash || "").replace("#", "");
       if (h && items.some(function (it) { return it.id === h; }) && !(dlg && dlg.open)) T.openNews(h);
@@ -633,6 +796,11 @@
       dlg.className = "news-dialog";
       document.body.appendChild(dlg);
       dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+      /* al bajar por el texto, la franja del botón cerrar toma fondo blanco para no tapar letras */
+      dlg.addEventListener("scroll", function () {
+        var bar = dlg.querySelector(".dlg-bar");
+        if (bar) bar.classList.toggle("is-stuck", dlg.scrollTop > 24);
+      });
       dlg.addEventListener("close", function () {
         try { if (location.hash) history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
         if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -642,12 +810,13 @@
     var tipo = T.tiposNoticia[it.tipo] || T.tiposNoticia.otro;
     var paras = function (arr) { return (arr || []).map(function (p) { return "<p>" + T.esc(p) + "</p>"; }).join(""); };
     var links = (it.enlaces || []).map(function (l) {
-      return '<a href="' + T.esc(l.url) + '" target="_blank" rel="noopener">' + bi(T.esc(l.texto.es), T.esc(l.texto.en)) + "</a>";
+      var ext = /^https?:/.test(l.url);   /* los enlaces internos se abren en la misma pestaña */
+      return '<a href="' + T.esc(l.url) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + bi(T.esc(l.texto.es), T.esc(l.texto.en)) + "</a>";
     }).join("");
     dlg.setAttribute("aria-labelledby", "dlg-title");
     dlg.innerHTML =
-      '<button type="button" class="dlg-close" aria-label="' + T.tt("Cerrar", "Close") + '">×</button>' +
-      (it.imagen ? '<figure class="dlg-media" style="margin:0"><img src="' + T.esc(it.imagen) + '" alt="' + T.esc((it.pie && it.pie.es) || "") + '">' +
+      '<div class="dlg-bar"><button type="button" class="dlg-close" aria-label="' + T.tt("Cerrar", "Close") + '">×</button></div>' +
+      (it.imagen ? '<figure class="dlg-media" style="margin:0"><img src="' + T.esc(it.imagen) + '" alt="">' +
         (it.pie && (it.pie.es || it.pie.en) ? "<figcaption>" + bi(T.esc(it.pie.es), T.esc(it.pie.en)) + "</figcaption>" : "") + "</figure>" : "") +
       '<div class="dlg-body">' +
         '<div class="news-meta"><time datetime="' + it.fecha + '">' + dateBi(it.fecha) + "</time><span>" + bi(tipo.es, tipo.en) + "</span>" +
@@ -658,7 +827,8 @@
         (links ? '<div class="news-links">' + links + "</div>" : "") +
       "</div>";
     dlg.querySelector(".dlg-close").addEventListener("click", function () { dlg.close(); });
-    try { history.replaceState(null, "", "#" + id); } catch (e) {}
+    /* el enlace directo (#id) solo tiene sentido en la página de noticias */
+    if (T._page && T._page.id === "noticias") { try { history.replaceState(null, "", "#" + id); } catch (e) {} }
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
     dlg.scrollTop = 0;
   };
@@ -671,11 +841,7 @@
       b.addEventListener("click", function () {
         var text = b.getAttribute("data-copy");
         var done = function () {
-          var es = b.querySelector('[data-l="es"]'), en = b.querySelector('[data-l="en"]');
-          var oe = es && es.textContent, oen = en && en.textContent;
-          if (es) es.textContent = "Copiado";
-          if (en) en.textContent = "Copied";
-          setTimeout(function () { if (es) es.textContent = oe; if (en) en.textContent = oen; }, 1800);
+          flashLabel(b, b.querySelector('[data-l="es"]'), b.querySelector('[data-l="en"]'), "Copiado", "Copied");
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(done, function () { selectEmail(); });
