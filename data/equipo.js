@@ -109,7 +109,7 @@ TIM.equipo = [
     nombre: "Javiera Parada R.",
     grupo: "asociados",
     cargo: { es: "Investigadora asociada", en: "Associate researcher" },
-    afiliacion: { es: "Magíster (c) en Economía, FEN, Universidad de Chile", en: "M.A. candidate in Economics, FEN, Universidad de Chile" },
+    afiliacion: { es: "Magíster en Economía, FEN, Universidad de Chile", en: "M.A. in Economics, FEN, Universidad de Chile" },
     formacion: { es: "", en: "" },
     foto: "assets/img/equipo/javiera-parada.jpg",
     web: "",
