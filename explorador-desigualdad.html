@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es" data-lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Explorador de desigualdad | TIM Lab Chile</title>
+<meta name="description" content="Explorador de la distribución y composición de la riqueza y el ingreso en Chile con datos simulados.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#08093a">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/styles.css?v=e78c39c0">
+<link rel="stylesheet" href="assets/css/explorador-desigualdad.css">
+<script src="data/sitio.js?v=902e1b9a"></script>
+<script src="assets/js/main.js?v=5f47de70"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main"><span data-l="es">Saltar al contenido</span><span data-l="en" lang="en">Skip to content</span></a>
+<header id="site-header"></header>
+<script>TIM.page({ id: "explorador-desigualdad", title: { es: "Explorador de desigualdad | TIM Lab Chile", en: "Inequality explorer | TIM Lab Chile" } });</script>
+
+<main id="main" tabindex="-1" class="c-ineq ie">
+  <section class="line-head ie-hero">
+    <div class="wrap">
+      <div class="ie-hero-meta">
+        <p class="crumb"><span data-l="es">Chile · Desigualdad</span><span data-l="en" lang="en">Chile · Inequality</span></p>
+        <span class="ie-demo"><span data-l="es">Datos simulados</span><span data-l="en" lang="en">Simulated data</span></span>
+      </div>
+      <h1><span data-l="es">Explorador de desigualdad</span><span data-l="en" lang="en">Inequality explorer</span></h1>
+      <p class="lead"><span data-l="es">Explora cómo se distribuyen el ingreso y la riqueza en Chile y cómo cambian al incluir o excluir sus componentes.</span><span data-l="en" lang="en">Explore how income and wealth are distributed in Chile and how the distribution changes when components are included or excluded.</span></p>
+    </div>
+  </section>
+
+  <section class="ie-workspace wrap" aria-label="Explorador interactivo" data-aria-es="Explorador interactivo" data-aria-en="Interactive explorer">
+    <div class="ie-toolbar">
+      <div id="ie-mode" class="ie-switch" role="group" aria-label="Variable" data-aria-es="Variable" data-aria-en="Measure">
+        <button type="button" data-mode="wealth" aria-pressed="true"><span data-l="es">Riqueza</span><span data-l="en" lang="en">Wealth</span></button>
+        <button type="button" data-mode="income" aria-pressed="false"><span data-l="es">Ingreso</span><span data-l="en" lang="en">Income</span></button>
+      </div>
+      <p id="ie-coverage"></p>
+    </div>
+
+    <noscript><p class="ie-noscript"><span data-l="es">Activa JavaScript para usar el explorador.</span><span data-l="en" lang="en">Enable JavaScript to use the explorer.</span></p></noscript>
+    <div id="ie-app" class="ie-layout" hidden>
+      <aside class="ie-panel ie-filters" aria-labelledby="ie-filter-title">
+        <h2 id="ie-filter-title"><span data-l="es">Configuración</span><span data-l="en" lang="en">Settings</span></h2>
+        <label for="ie-definition" class="ie-label"><span data-l="es">Definición</span><span data-l="en" lang="en">Definition</span></label>
+        <select id="ie-definition" class="field"></select>
+        <fieldset class="ie-spaced">
+          <legend class="ie-label"><span data-l="es">Componentes incluidos</span><span data-l="en" lang="en">Included components</span></legend>
+          <div id="ie-components" class="ie-options"></div>
+          <p id="ie-component-help" class="ie-help"></p>
+        </fieldset>
+        <fieldset class="ie-spaced">
+          <legend class="ie-label"><span data-l="es">Período</span><span data-l="en" lang="en">Time range</span></legend>
+          <div class="ie-years">
+            <label><span data-l="es">Desde</span><span data-l="en" lang="en">From</span><select id="ie-from" class="field"></select></label>
+            <label><span data-l="es">Hasta</span><span data-l="en" lang="en">To</span><select id="ie-to" class="field"></select></label>
+          </div>
+        </fieldset>
+        <button id="ie-reset" type="button" class="ie-button ie-spaced"><span data-l="es">Restablecer filtros</span><span data-l="en" lang="en">Reset filters</span></button>
+      </aside>
+
+      <div class="ie-results">
+        <section class="ie-panel ie-card" aria-labelledby="ie-share-title">
+          <div class="ie-card-head">
+            <div>
+              <h2 id="ie-share-title"><span data-l="es">Participación por grupo</span><span data-l="en" lang="en">Share by population group</span></h2>
+              <p id="ie-share-sub"></p>
+            </div>
+            <div class="ie-year-step">
+              <button id="ie-prev" type="button" aria-label="Año anterior" data-aria-es="Año anterior" data-aria-en="Previous year"><span aria-hidden="true">‹</span></button>
+              <output id="ie-year" aria-live="polite"></output>
+              <button id="ie-next" type="button" aria-label="Año siguiente" data-aria-es="Año siguiente" data-aria-en="Next year"><span aria-hidden="true">›</span></button>
+            </div>
+          </div>
+          <div id="ie-groups" class="ie-groups" role="group" aria-label="Grupos en el gráfico" data-aria-es="Grupos en el gráfico" data-aria-en="Groups in the chart"></div>
+          <div class="ie-chart-toolbar">
+            <div class="ie-gini"><span data-l="es">Gini</span><span data-l="en" lang="en">Gini</span> <strong id="ie-gini"></strong></div>
+            <label class="ie-option"><input id="ie-compare" type="checkbox"><span id="ie-compare-label"></span><strong id="ie-compare-value"></strong></label>
+          </div>
+          <div id="ie-share-chart" class="ie-chart"></div>
+          <p id="ie-share-help" class="ie-help"></p>
+        </section>
+
+        <section class="ie-panel ie-card" aria-labelledby="ie-stack-title">
+          <div class="ie-card-head">
+            <div>
+              <h2 id="ie-stack-title"></h2>
+              <p><span data-l="es">Selecciona una banda o su etiqueta para llevar el componente a la base del gráfico.</span><span data-l="en" lang="en">Select an area or its label to move that component to the baseline.</span></p>
+            </div>
+          </div>
+          <div class="ie-stack-controls">
+            <label for="ie-scope" class="ie-label"><span data-l="es">Población</span><span data-l="en" lang="en">Population</span></label>
+            <select id="ie-scope" class="field"></select>
+            <label for="ie-unit" class="ie-label"><span data-l="es">Unidad</span><span data-l="en" lang="en">Unit</span></label>
+            <select id="ie-unit" class="field"></select>
+          </div>
+          <div id="ie-stack-chart" class="ie-chart"></div>
+          <div id="ie-legend" class="ie-legend"></div>
+          <p id="ie-stack-help" class="ie-help"></p>
+          <details class="ie-table">
+            <summary><span data-l="es">Ver valores por año</span><span data-l="en" lang="en">View values by year</span></summary>
+            <div id="ie-table" class="ie-table-scroll" tabindex="0" role="region" aria-label="Tabla de valores" data-aria-es="Tabla de valores" data-aria-en="Data table"></div>
+          </details>
+        </section>
+      </div>
+    </div>
+
+    <section class="ie-notes" aria-labelledby="ie-note-title">
+      <h2 id="ie-note-title"><span data-l="es">Sobre las series</span><span data-l="en" lang="en">About the series</span></h2>
+      <div class="ie-notes-grid">
+        <div>
+          <h3><span data-l="es">Riqueza de los hogares</span><span data-l="en" lang="en">Household wealth</span></h3>
+          <p><span data-l="es">La simulación se inspira en los órdenes de magnitud y las rondas de 2007, 2011, 2014, 2017 y 2021 del estudio. Los años intermedios son ilustrativos.</span><span data-l="en" lang="en">The simulation takes cues from the study’s orders of magnitude and its 2007, 2011, 2014, 2017 and 2021 waves. The intervening years are illustrative.</span></p>
+          <p><a href="https://doi.org/10.1016/j.jpubeco.2026.105665">Castro Nofal, Flores y Gutiérrez Cubillos · <cite>Journal of Public Economics</cite></a></p>
+        </div>
+        <div>
+          <h3><span data-l="es">Ingreso individual</span><span data-l="en" lang="en">Individual income</span></h3>
+          <p><span data-l="es">La trayectoria del Top 1% se inspira en el estudio de ingresos altos. El detalle por componente y las participaciones del Middle 40% y del Bottom 50% son supuestos ilustrativos.</span><span data-l="en" lang="en">The Top 1% trajectory draws on the study of top incomes. The component breakdown and the shares of the Middle 40% and Bottom 50% are illustrative assumptions.</span></p>
+          <p><a href="https://doi.org/10.1111/roiw.12441">Flores, Sanhueza, Atria y Mayer · <cite>Review of Income and Wealth</cite></a></p>
+        </div>
+      </div>
+      <p class="ie-method"><span data-l="es">Cada cálculo ordena los hogares o adultos simulados según la suma de los componentes seleccionados. Las participaciones usan como denominador el total de esa definición. Los niveles, el PIB y el ingreso nacional también son simulados.</span><span data-l="en" lang="en">Each calculation ranks the simulated households or adults by the sum of the selected components. Shares use the total under that definition as their denominator. Levels, GDP and national income are also simulated.</span></p>
+    </section>
+  </section>
+</main>
+<footer id="site-footer"></footer>
+<script src="data/desigualdad-simulada.js"></script>
+<script src="assets/js/desigualdad-calculos.js"></script>
+<script src="assets/js/explorador-desigualdad.js"></script>
+<script>TIM.finish();</script>
+</body>
+</html>
