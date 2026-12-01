@@ -18,9 +18,7 @@
     financial: [["Activos financieros", "Financial assets"], "#bb6480"],
     durables: [["Bienes durables", "Durables"], "#7b899e"],
     debt: [["Deudas", "Liabilities"], "#c0783d"],
-    labor: [["Ingresos del trabajo", "Labor income"], "#517cb8"],
-    transfers: [["Pensiones y transferencias", "Pensions and transfers"], "#509478"],
-    capital: [["Rentas de capital percibidas", "Received capital income"], "#bb6480"],
+    fiscal: [["Ingreso fiscal", "Fiscal income"], "#517cb8"],
     profits: [["Utilidades retenidas", "Retained profits"], "#a77537"]
   };
   const configurations = {
@@ -30,19 +28,20 @@
       presets: [
         [["Riqueza neta", "Net wealth"], ["housing", "pensions", "financial", "durables", "debt"]],
         [["Neta sin pensiones", "Net wealth excl. pensions"], ["housing", "financial", "durables", "debt"]],
-        [["Riqueza bruta", "Gross wealth"], ["housing", "pensions", "financial", "durables"]]
+        [["Riqueza bruta", "Gross wealth"], ["housing", "pensions", "financial", "durables"]],
+        [["Sin pensiones (paper)", "Excl. pensions (paper)"], ["housing", "financial", "durables", "debt"], "noPensionPaper"]
       ],
       title: ["Composición de la riqueza", "Composition of wealth"],
       net: ["Total neto", "Net total"],
       coverage: ["Hogares · 2007–2021", "Households · 2007–2021"]
     },
     income: {
-      order: ["labor", "transfers", "capital", "profits"],
+      order: ["fiscal", "profits"],
       alternative: "profits",
       presets: [
-        [["Ingreso fiscal", "Fiscal income"], ["labor", "transfers", "capital"]],
-        [["Fiscal con utilidades", "Fiscal incl. retained profits"], ["labor", "transfers", "capital", "profits"]],
-        [["Ingreso del trabajo", "Labor income"], ["labor"]]
+        [["Ingreso fiscal", "Fiscal income"], ["fiscal"]],
+        [["Fiscal con utilidades", "Fiscal incl. retained profits"], ["fiscal", "profits"]],
+        [["Fiscal GPinter (sin ajuste)", "Fiscal GPinter (unadjusted)"], ["fiscal"], "gpinter"]
       ],
       title: ["Composición del ingreso", "Composition of income"],
       net: ["Total seleccionado", "Selected total"],
@@ -54,7 +53,6 @@
     .format(Math.abs(n) < 0.5 * 10 ** -digits ? 0 : n);
   const percent = (n) => n == null ? "—" : fixed(n) + "%";
   const dataByYear = Object.fromEntries(Object.entries(data).map(([key, rows]) => [key, new Map(rows.map((row) => [row.year, row]))]));
-  const cache = { wealth: new Map(), income: new Map() };
   const presentYears = (key) => [...dataByYear[key].keys()];
 
   function initialState(key) {
@@ -63,7 +61,7 @@
     return {
       keys: [...config.presets[0][1]], order: [...config.order], groups: [...groupKeys],
       from: years[0], to: years.at(-1), year: years.at(-1), scope: "all",
-      unit: "nationalIncome", compare: false
+      unit: "nationalIncome", compare: false, source: undefined
     };
   }
 
@@ -72,13 +70,9 @@
   let context;
   let plots = [];
 
-  function resultFor(year, keys) {
-    const key = year + "|" + [...keys].sort().join(",");
-    if (!cache[mode].has(key)) {
-      const row = dataByYear[mode].get(year);
-      cache[mode].set(key, row ? model.calculate(row, keys) : null);
-    }
-    return cache[mode].get(key);
+  function definitionIndex(state, config) {
+    return config.presets.findIndex(([, keys, source]) =>
+      source === state.source && keys.length === state.keys.length && keys.every((key) => state.keys.includes(key)));
   }
 
   function options(key, entries, active) {
@@ -91,15 +85,19 @@
     const state = states[mode];
     const config = configurations[mode];
     const alternative = config.alternative;
+    const compareSource = mode === "wealth" && definitionIndex(state, config) === 0 ? "noPensionPaper" : undefined;
     const alternativeKeys = state.keys.includes(alternative)
       ? state.keys.filter((key) => key !== alternative) : [...state.keys, alternative];
     const rows = Array.from({ length: state.to - state.from + 1 }, (_, i) => {
       const year = state.from + i;
-      return { year, result: resultFor(year, state.keys),
-        comparison: state.compare ? resultFor(year, alternativeKeys) : null };
+      const row = dataByYear[mode].get(year);
+      return { year, result: model.calculate(row, state.keys, state.source),
+        comparison: state.compare ? model.calculate(row, alternativeKeys, compareSource) : null };
     });
     const available = rows.filter((row) => row.result || row.comparison);
     const selectable = available.length ? available : rows.filter((row) => dataByYear[mode].has(row.year));
+    const distributionYears = selectable.filter((row) => [row.result, row.comparison].some((result) =>
+      result && Object.values(result.shares).some(Number.isFinite)));
     if (!selectable.some((row) => row.year === state.year)) {
       state.year = selectable.reduce((best, row) =>
         Math.abs(row.year - state.year) < Math.abs(best.year - state.year) ? row : best
@@ -107,7 +105,7 @@
     }
     const order = state.order.filter((key) => state.keys.includes(key));
     const stack = model.stack(rows, order, state.scope, state.unit);
-    return { state, config, rows, selectable, order, stack,
+    return { state, config, rows, yearSteps: distributionYears.length ? distributionYears : selectable, order, stack, compareSource,
       netLabel: mode === "wealth" && !state.keys.includes("debt")
         ? T.tt("Total seleccionado", "Selected total") : t(config.net) };
   }
@@ -121,6 +119,7 @@
 
   function compareLabel() {
     const on = context.state.keys.includes(context.config.alternative);
+    if (context.compareSource) return T.tt("Top 1% sin pensiones (paper)", "Top 1% excl. pensions (paper)");
     if (mode === "wealth") return on ? T.tt("Top 1% sin pensiones", "Top 1% excl. pensions")
       : T.tt("Top 1% con pensiones", "Top 1% incl. pensions");
     return on ? T.tt("Top 1% sin utilidades retenidas", "Top 1% excl. retained profits")
@@ -129,7 +128,7 @@
 
   function renderControls() {
     const { state, config } = context;
-    const active = config.presets.findIndex(([, keys]) => keys.length === state.keys.length && keys.every((key) => state.keys.includes(key)));
+    const active = definitionIndex(state, config);
     const presets = config.presets.map(([labels], index) => [index, t(labels)]);
     if (active === -1) presets.push([-1, T.tt("Personalizada", "Custom")]);
     options("definition", presets, active);
@@ -139,14 +138,16 @@
       input.type = "checkbox";
       input.value = key;
       input.checked = state.keys.includes(key);
-      input.setAttribute("aria-disabled", String(input.checked && state.keys.length === 1));
+      input.disabled = input.checked && state.keys.length === 1;
       const label = document.createElement("label");
       label.className = "ie-option";
       label.append(input, t(components[key][0]));
       return label;
     });
     el("components").replaceChildren(...componentOptions);
-    el("component-help").textContent = T.tt("Se recalculan los grupos según los componentes activos.", "Groups are recalculated from the active components.");
+    el("component-help").textContent = mode === "wealth"
+      ? T.tt("Al cambiar los componentes, se reordenan los hogares de la base final.", "Changing components reranks households in the final dataset.")
+      : T.tt("El paquete distingue ingreso fiscal y utilidades retenidas.", "The package distinguishes fiscal income and retained profits.");
     const years = presentYears(mode);
     options("from", years.map((year) => [year, year]), state.from);
     options("to", years.map((year) => [year, year]), state.to);
@@ -155,6 +156,7 @@
       : T.tt("% del ingreso seleccionado", "% of selected income");
     el("compare-label").textContent = T.tt("Comparar · ", "Compare · ") + compareLabel();
     el("compare").checked = state.compare;
+    el("compare").disabled = mode === "income" && (!state.keys.includes("fiscal") || state.source === "gpinter");
     el("stack-title").textContent = t(config.title);
     options("scope", [["all", T.tt("Total país", "Whole country")], ...groupKeys.map((key) => [key, groupInfo[key][0]])], state.scope);
     options("unit", [
@@ -162,15 +164,31 @@
       ["gdp", T.tt("% del PIB", "% of GDP")],
       ["levels", T.tt("Niveles (billones de CLP)", "Levels (CLP trillions)")]
     ], state.unit);
-    const incomeNotes = state.keys.includes("profits")
-      ? T.tt("Las utilidades retenidas se simulan desde 1990.", "Retained profits are simulated from 1990.")
-      : T.tt("La serie fiscal presenta un salto entre 1981 y 1990.", "The fiscal series has a gap between 1981 and 1990.");
-    el("share-help").textContent = T.tt("Selecciona los grupos para mostrar sus series. El Top 1% forma parte del Top 10%.",
-      "Select groups to show their series. The Top 1% is part of the Top 10%.") + (mode === "income" ? " " + incomeNotes : "");
-    el("stack-help").textContent = state.unit === "levels"
-      ? T.tt("Niveles en billones de pesos chilenos, a precios simulados de 2021.", "Levels in trillions of Chilean pesos, at simulated 2021 prices.")
-      : T.tt("Cada componente se divide por el agregado nacional del mismo año, incluso al seleccionar un grupo.",
-        "Each component is divided by the national aggregate for that year, even when a group is selected.");
+    const estimateNotes = {
+      noPensionPaper: ["El paper vuelve a estimar la corrección de la cola alta sin pensiones. Para ver los portafolios al excluir pensiones de la base final, usa «Neta sin pensiones».",
+        "The paper re-estimates the top-tail correction without pensions. For portfolios obtained by excluding pensions from the final dataset, use “Net wealth excl. pensions”."],
+      gpinter: ["Interpolación del paquete antes de los ajustes del paper. Incluye todos los grupos y el Gini.",
+        "Interpolation from the replication package before the paper’s adjustments. Includes all four groups and the Gini."]
+    };
+    const defaultNotes = mode === "wealth"
+      ? ["Las participaciones corresponden a cinco rondas de la EFH. El Top 1% forma parte del Top 10%.",
+        "Shares cover five waves of the Household Finance Survey. The Top 1% is part of the Top 10%."]
+      : ["La estimación del paper cubre el Top 1% y el Top 10%. La opción GPinter muestra los demás grupos y el Gini antes de los ajustes.",
+        "The paper’s estimates cover the Top 1% and Top 10%. The GPinter option shows the other groups and the Gini before adjustments."];
+    el("share-help").textContent = t(estimateNotes[state.source] || defaultNotes);
+    updateStackHelp();
+  }
+
+  function updateStackHelp() {
+    const { state, stack } = context;
+    const unitNote = state.unit === "levels"
+      ? T.tt("Niveles en billones de pesos chilenos a precios de 2021.", "Levels in trillions of Chilean pesos at 2021 prices.")
+      : T.tt("El denominador es el agregado nacional del mismo año.", "The denominator is the national aggregate for the same year.");
+    const noData = stack.net.every((point) => point.value == null);
+    const scopeNote = noData && state.scope !== "all"
+      ? T.tt("No hay un desglose para este grupo con la definición elegida.", "No component breakdown is available for this group under the selected definition.")
+      : "";
+    el("stack-help").textContent = [unitNote, scopeNote].filter(Boolean).join(" ");
   }
 
   function svgNode(parent, tag, attrs, label) {
@@ -181,11 +199,11 @@
     return element;
   }
 
-  function segments(points) {
+  function segments(points, connectGaps = false) {
     const sections = [[]];
     for (const point of points) {
       if (point.value != null) sections.at(-1).push(point);
-      else if (sections.at(-1).length) sections.push([]);
+      else if (!connectGaps && sections.at(-1).length) sections.push([]);
     }
     return sections.filter((section) => section.length);
   }
@@ -207,7 +225,7 @@
     return years;
   }
 
-  function makePlot(container, { label, unitLabel, min, max, empty, onLayer, tooltipText }) {
+  function makePlot(container, { label, unitLabel, min, max, empty, pointYears, onLayer, tooltipText }) {
     const { from, to } = context.state;
     const width = Math.max(240, Math.round(container.getBoundingClientRect().width));
     const height = width < 420 ? 226 : 284;
@@ -243,7 +261,7 @@
     container.append(tooltip);
     const xAt = (event) => (event.clientX - svg.getBoundingClientRect().left) * width / svg.getBoundingClientRect().width;
     function nearest(at) {
-      return context.selectable.reduce((best, row) => Math.abs(x(row.year) - at) < Math.abs(x(best.year) - at) ? row : best);
+      return pointYears.reduce((best, row) => Math.abs(x(row.year) - at) < Math.abs(x(best.year) - at) ? row : best);
     }
     function showYear(year, points) {
       line.setAttribute("x1", x(year));
@@ -281,8 +299,8 @@
     return { x, y, width, left, right, shapes, showYear };
   }
 
-  function drawLine(plot, points, color, dashed = false) {
-    for (const section of segments(points)) {
+  function drawLine(plot, points, color, dashed = false, connectGaps = false) {
+    for (const section of segments(points, connectGaps)) {
       if (section.length === 1) {
         const [{ year, value }] = section;
         svgNode(plot.shapes, "circle", { cx: plot.x(year), cy: plot.y(value), r: 4, fill: color });
@@ -306,19 +324,21 @@
       label: T.tt("Evolución de las participaciones por grupo", "Share trends by group"),
       unitLabel: T.tt("Participación (%)", "Share (%)"),
       min: Math.min(0, ...shareValues), max: Math.max(10, ...shareValues), empty: !shareValues.length,
+      pointYears: rows.filter((row, i) => shareSeries.some((series) => series.points[i].value != null)),
       tooltipText: (row) => {
         const shares = state.groups.map((key) => groupInfo[key][0] + "  " + percent(row.result?.shares[key]));
         if (state.compare) shares.push(compareLabel() + "  " + percent(row.comparison?.shares.top1));
         return [row.year, ...shares].join("\n");
       }
     });
-    for (const series of shareSeries) drawLine(sharePlot, series.points, series.color, series.dashed);
+    for (const series of shareSeries) drawLine(sharePlot, series.points, series.color, series.dashed, mode === "wealth");
 
     const componentValues = stack.layers.flatMap((layer) => layer.points.filter((point) => point.value != null).map((point) => point.edge));
     const stackPlot = makePlot(el("stack-chart"), {
       label: t(context.config.title),
       unitLabel: state.unit === "levels" ? T.tt("Billones de CLP de 2021", "Trillion 2021 CLP") : el("unit").selectedOptions[0].text,
       min: Math.min(0, ...componentValues), max: Math.max(1, ...componentValues), empty: !componentValues.length,
+      pointYears: rows.filter((row, i) => stack.net[i].value != null),
       onLayer: moveLayer,
       tooltipText: (row, key) => {
         const index = row.year - state.from;
@@ -331,7 +351,7 @@
 
     for (const layer of stack.layers) {
       const color = components[layer.key][1];
-      for (const section of segments(layer.points)) {
+      for (const section of segments(layer.points, mode === "wealth")) {
         const coords = (points, field) => points.map((point) => stackPlot.x(point.year) + " " + stackPlot.y(point[field]));
         const attrs = { fill: color, "fill-opacity": 0.68, stroke: color, "data-key": layer.key, class: "ie-area" };
         if (section.length === 1) {
@@ -347,7 +367,7 @@
       }
     }
     const netOverlay = svgNode(stackPlot.shapes, "g", { "pointer-events": "none" });
-    drawLine({ ...stackPlot, shapes: netOverlay }, stack.net, "#11133a");
+    drawLine({ ...stackPlot, shapes: netOverlay }, stack.net, "#11133a", false, mode === "wealth");
     plots = [{ plot: sharePlot, series: shareSeries }, { plot: stackPlot, series: [{ points: stack.net, color: "#11133a" }] }];
     updateMarkers();
   }
@@ -365,18 +385,17 @@
   }
 
   function updateSummary() {
-    const { rows, state, stack, selectable, order, netLabel } = context;
+    const { rows, state, stack, yearSteps, order, netLabel } = context;
     const index = state.year - state.from;
     const result = rows[index].result;
-    const selected = selectable.findIndex((row) => row.year === state.year);
     el("year").textContent = state.year;
     el("compare-value").textContent = state.compare ? percent(rows[index].comparison?.shares.top1) : "";
-    el("prev").disabled = selected <= 0;
-    el("next").disabled = selected >= selectable.length - 1;
+    el("prev").disabled = !yearSteps.some((row) => row.year < state.year);
+    el("next").disabled = !yearSteps.some((row) => row.year > state.year);
     el("gini").textContent = result?.gini == null ? "—" : fixed(result.gini, 3);
-    el("gini").title = T.tt(
-      "El Gini y las participaciones requieren un total positivo. Con valores individuales negativos, el Gini puede superar 1.",
-      "Gini and shares require a positive total. Gini can exceed 1 when individual values are negative.");
+    el("gini").title = result?.gini == null
+      ? T.tt("Gini sin estimación disponible para esta selección.", "No Gini estimate is available for this selection.")
+      : T.tt("Con valores individuales negativos, el Gini puede superar 1.", "Gini can exceed 1 when individual values are negative.");
     for (const button of el("groups").querySelectorAll("button")) {
       const key = button.dataset.group;
       button.setAttribute("aria-pressed", String(state.groups.includes(key)));
@@ -481,7 +500,10 @@
     if (key && key !== mode) setMode(key);
   });
   el("definition").addEventListener("change", (event) => {
-    context.state.keys = [...context.config.presets[Number(event.target.value)][1]];
+    const [, keys, source] = context.config.presets[Number(event.target.value)];
+    context.state.keys = [...keys];
+    context.state.source = source;
+    if (source === "gpinter") context.state.compare = false;
     render();
   });
   el("components").addEventListener("change", (event) => {
@@ -492,6 +514,8 @@
       return;
     }
     state.keys = checked ? [...state.keys, value] : state.keys.filter((key) => key !== value);
+    state.source = undefined;
+    if (mode === "income" && !state.keys.includes("fiscal")) state.compare = false;
     render();
     el("components").querySelector('input[value="' + value + '"]')?.focus();
   });
@@ -503,11 +527,11 @@
       render();
     });
   }
-  for (const [key, direction] of [["prev", -1], ["next", 1]]) {
+  for (const key of ["prev", "next"]) {
     el(key).addEventListener("click", () => {
-      const { state, selectable } = context;
-      const position = selectable.findIndex((row) => row.year === state.year) + direction;
-      if (selectable[position]) selectYear(selectable[position].year);
+      const { state, yearSteps } = context;
+      const next = key === "prev" ? yearSteps.findLast((row) => row.year < state.year) : yearSteps.find((row) => row.year > state.year);
+      if (next) selectYear(next.year);
     });
   }
   el("compare").addEventListener("change", (event) => {

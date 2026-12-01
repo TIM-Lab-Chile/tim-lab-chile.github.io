@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Explorador de desigualdad | TIM Lab Chile</title>
-<meta name="description" content="Explorador de la distribución y composición de la riqueza y el ingreso en Chile con datos simulados.">
+<meta name="description" content="Explorador de la distribución y composición de la riqueza y el ingreso en Chile a partir de estudios publicados.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#08093a">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -24,7 +24,6 @@
     <div class="wrap">
       <div class="ie-hero-meta">
         <p class="crumb"><span data-l="es">Chile · Desigualdad</span><span data-l="en" lang="en">Chile · Inequality</span></p>
-        <span class="ie-demo"><span data-l="es">Datos simulados</span><span data-l="en" lang="en">Simulated data</span></span>
       </div>
       <h1><span data-l="es">Explorador de desigualdad</span><span data-l="en" lang="en">Inequality explorer</span></h1>
       <p class="lead"><span data-l="es">Explora cómo se distribuyen el ingreso y la riqueza en Chile y cómo cambian al incluir o excluir sus componentes.</span><span data-l="en" lang="en">Explore how income and wealth are distributed in Chile and how the distribution changes when components are included or excluded.</span></p>
@@ -112,23 +111,25 @@
       <div class="ie-notes-grid">
         <div>
           <h3><span data-l="es">Riqueza de los hogares</span><span data-l="en" lang="en">Household wealth</span></h3>
-          <p><span data-l="es">La simulación se inspira en los órdenes de magnitud y las rondas de 2007, 2011, 2014, 2017 y 2021 del estudio. Los años intermedios son ilustrativos.</span><span data-l="en" lang="en">The simulation takes cues from the study’s orders of magnitude and its 2007, 2011, 2014, 2017 and 2021 waves. The intervening years are illustrative.</span></p>
+          <p><span data-l="es">Las participaciones y carteras por grupo provienen de las rondas de 2007, 2011, 2014, 2017 y 2021. La composición del total país es anual y usa la interpolación de bienes durables del estudio.</span><span data-l="en" lang="en">Shares and group portfolios come from the 2007, 2011, 2014, 2017 and 2021 survey waves. Countrywide composition is annual and uses the study’s interpolation for durable goods.</span></p>
           <p><a href="https://doi.org/10.1016/j.jpubeco.2026.105665">Castro Nofal, Flores y Gutiérrez Cubillos · <cite>Journal of Public Economics</cite></a></p>
         </div>
         <div>
           <h3><span data-l="es">Ingreso individual</span><span data-l="en" lang="en">Individual income</span></h3>
-          <p><span data-l="es">La trayectoria del Top 1% se inspira en el estudio de ingresos altos. El detalle por componente y las participaciones del Middle 40% y del Bottom 50% son supuestos ilustrativos.</span><span data-l="en" lang="en">The Top 1% trajectory draws on the study of top incomes. The component breakdown and the shares of the Middle 40% and Bottom 50% are illustrative assumptions.</span></p>
+          <p><span data-l="es">La serie fiscal y la imputación de utilidades retenidas siguen el paquete de replicación. Las utilidades se imputan desde 1990 a los grupos del orden fiscal. GPinter permite consultar los cuatro grupos y el Gini en la interpolación previa a los ajustes del paper.</span><span data-l="en" lang="en">The fiscal series and retained-profits imputation follow the replication package. Starting in 1990, profits are imputed to groups defined by the fiscal-income ranking. GPinter shows all four groups and the Gini for the interpolation before the paper’s adjustments.</span></p>
           <p><a href="https://doi.org/10.1111/roiw.12441">Flores, Sanhueza, Atria y Mayer · <cite>Review of Income and Wealth</cite></a></p>
+          <p><a href="https://github.com/ignacio-flores/top-incomes-chile/tree/a421245a9e367a4827b8fbc026a13fbc563b8d45"><span data-l="es">Paquete de replicación</span><span data-l="en" lang="en">Replication package</span></a></p>
         </div>
       </div>
-      <p class="ie-method"><span data-l="es">Cada cálculo ordena los hogares o adultos simulados según la suma de los componentes seleccionados. Las participaciones usan como denominador el total de esa definición. Los niveles, el PIB y el ingreso nacional también son simulados.</span><span data-l="en" lang="en">Each calculation ranks the simulated households or adults by the sum of the selected components. Shares use the total under that definition as their denominator. Levels, GDP and national income are also simulated.</span></p>
+      <p class="ie-method"><span data-l="es">Las participaciones se expresan sobre el total de la definición elegida. Para riqueza, el total país y los portafolios por grupo vienen de series macro y bases ponderadas distintas. Para ingreso, el PIB viene del paquete de replicación y el ingreso nacional de WID.</span><span data-l="en" lang="en">Shares use the total under the selected definition as their denominator. For wealth, countrywide totals and group portfolios come from separate macro series and weighted datasets. For income, GDP comes from the replication package and national income from WID.</span> <a href="https://wid.world/data/">WID.world</a></p>
     </section>
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="data/desigualdad-simulada.js"></script>
-<script src="assets/js/desigualdad-calculos.js"></script>
-<script src="assets/js/explorador-desigualdad.js"></script>
+<script src="data/desigualdad-wealth.js"></script>
+<script src="data/desigualdad-income.js"></script>
+<script src="assets/js/desigualdad-calculos.js?v=20261201"></script>
+<script src="assets/js/explorador-desigualdad.js?v=20261201"></script>
 <script>TIM.finish();</script>
 </body>
 </html>
