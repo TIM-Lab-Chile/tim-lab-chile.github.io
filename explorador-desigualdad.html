@@ -10,7 +10,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/styles.css?v=e78c39c0">
-<link rel="stylesheet" href="assets/css/explorador-desigualdad.css">
+<link rel="stylesheet" href="assets/css/explorador-desigualdad.css?v=guia">
 <script src="data/sitio.js?v=902e1b9a"></script>
 <script src="assets/js/main.js?v=5f47de70"></script>
 </head>
@@ -31,6 +31,80 @@
   </section>
 
   <section class="ie-workspace wrap" aria-label="Explorador interactivo" data-aria-es="Explorador interactivo" data-aria-en="Interactive explorer">
+    <section class="ie-reading" aria-labelledby="ie-reading-title">
+      <div class="ie-panel ie-card ie-guide">
+        <h2 id="ie-reading-title"><span data-l="es">Cómo leer el explorador</span><span data-l="en" lang="en">How to read the explorer</span></h2>
+        <p class="ie-guide-intro">
+          <span data-l="es">El explorador muestra <strong>cómo se distribuyen el ingreso y la riqueza en Chile</strong> y cómo cambia esa distribución según lo que incluyas en la medición. El <strong>ingreso</strong> mide lo que reciben las personas adultas durante un año. La <strong>riqueza</strong> mide el valor de lo que poseen los hogares en un momento dado, descontando sus deudas si eliges riqueza neta.</span>
+          <span data-l="en" lang="en">The explorer shows <strong>how income and wealth are distributed in Chile</strong> and how those distributions change depending on what you include. <strong>Income</strong> measures what adults receive over a year. <strong>Wealth</strong> measures what households own at a given point in time, minus their debts if you select net wealth.</span>
+        </p>
+        <div class="ie-guide-grid">
+          <div>
+            <h3><span data-l="es">Participación por grupo</span><span data-l="en" lang="en">Share by population group</span></h3>
+            <p>
+              <span data-l="es">El primer gráfico muestra qué porcentaje del total corresponde a cada grupo. Si el Top 10 % concentra el 30 % del ingreso, significa que el décimo con mayores ingresos recibe 30 de cada 100 pesos del ingreso medido. El Top 1 % está dentro del Top 10 %, así que sus participaciones se superponen.</span>
+              <span data-l="en" lang="en">The first chart shows the percentage of the total that goes to each group. If the top 10% accounts for 30% of income, the highest earning tenth receives 30 out of every 100 pesos of measured income. The top 1% is part of the top 10%, so their shares overlap.</span>
+            </p>
+          </div>
+          <div>
+            <h3><span data-l="es">Composición</span><span data-l="en" lang="en">Composition</span></h3>
+            <p>
+              <span data-l="es">El segundo gráfico muestra cuánto aporta cada componente al total del país o del grupo seleccionado. Cada banda representa un componente y la línea oscura muestra la suma de todos los incluidos. Las deudas aparecen bajo cero porque restan riqueza. Puedes ver los montos en billones de pesos de 2021 o expresarlos como porcentaje del PIB o del ingreso nacional del mismo año.</span>
+              <span data-l="en" lang="en">The second chart shows how much each component contributes to the total for the country or the selected group. Each band represents a component, and the dark line shows the sum of all included components. Debts appear below zero because they reduce wealth. Amounts can be shown in trillions of Chilean pesos at 2021 prices, as a percentage of GDP, or as a percentage of national income for the same year.</span>
+            </p>
+          </div>
+        </div>
+        <div class="ie-guide-filters">
+          <h3><span data-l="es">Qué cambia al mover los filtros</span><span data-l="en" lang="en">What changes when you adjust the filters</span></h3>
+          <p>
+            <span data-l="es">Al incluir o excluir un componente, cambia el total sobre el que se calculan las participaciones. En riqueza también puede cambiar quién queda en cada grupo, porque los hogares se ordenan de nuevo según la definición elegida. Prueba la opción <strong>Comparar</strong> para ver cómo cambia la participación del Top 1 % al incluir o excluir pensiones en riqueza o utilidades retenidas en ingreso.</span>
+            <span data-l="en" lang="en">Including or excluding a component changes the total used to calculate each share. For wealth, group membership can also change because households are ranked again under the selected definition. Use <strong>Compare</strong> to see how the top 1% share changes when pensions are included or excluded from wealth, or when retained profits are included or excluded from income.</span>
+          </p>
+        </div>
+      </div>
+
+      <details class="ie-panel ie-glossary">
+        <summary><span data-l="es">Glosario</span><span data-l="en" lang="en">Glossary</span></summary>
+        <dl class="ie-guide-grid">
+          <div>
+            <dt><span data-l="es">Riqueza bruta y neta</span><span data-l="en" lang="en">Gross and net wealth</span></dt>
+            <dd>
+              <span data-l="es">La riqueza bruta es la suma de los activos incluidos, como viviendas, ahorros y bienes durables. La riqueza neta resta las deudas a ese total.</span>
+              <span data-l="en" lang="en">Gross wealth is the sum of the included assets, such as homes, savings, and durable goods. Net wealth subtracts debts from that total.</span>
+            </dd>
+          </div>
+          <div>
+            <dt><span data-l="es">Ingreso fiscal</span><span data-l="en" lang="en">Fiscal income</span></dt>
+            <dd>
+              <span data-l="es">Ingreso medido según la definición que el estudio construye a partir de registros tributarios.</span>
+              <span data-l="en" lang="en">Income measured using the definition the study constructs from tax records.</span>
+            </dd>
+          </div>
+          <div>
+            <dt><span data-l="es">Utilidades retenidas</span><span data-l="en" lang="en">Retained profits</span></dt>
+            <dd>
+              <span data-l="es">Ganancias que las empresas conservan en vez de distribuir. El estudio estima qué parte corresponde a cada grupo según su posición en la distribución del ingreso fiscal.</span>
+              <span data-l="en" lang="en">Profits that companies keep instead of distributing. The study estimates how much to assign to each group based on its position in the fiscal income distribution.</span>
+            </dd>
+          </div>
+          <div>
+            <dt><span data-l="es">Top 1 %, Top 10 %, Middle 40 % y Bottom 50 %</span><span data-l="en" lang="en">Top 1%, Top 10%, Middle 40%, and Bottom 50%</span></dt>
+            <dd>
+              <span data-l="es">El Top 1 % y el Top 10 % son los grupos con mayor ingreso o riqueza. <em>Bottom 50 %</em> es la mitad inferior y <em>Middle 40 %</em> es el grupo entre esa mitad y el Top 10 %.</span>
+              <span data-l="en" lang="en">The top 1% and top 10% have the highest incomes or wealth. The bottom 50% is the lower half, and the middle 40% is the group between that half and the top 10%.</span>
+            </dd>
+          </div>
+          <div>
+            <dt><span data-l="es">Índice de Gini</span><span data-l="en" lang="en">Gini index</span></dt>
+            <dd>
+              <span data-l="es">Resume la desigualdad de toda la distribución en un número. Cero indica igualdad perfecta. Un valor mayor indica más desigualdad. Si hay valores negativos, como hogares con deudas superiores a sus activos, el Gini puede superar 1.</span>
+              <span data-l="en" lang="en">Summarizes inequality across the distribution in a single number. Zero indicates perfect equality. A higher value indicates greater inequality. With negative values, such as households whose debts exceed their assets, the Gini can exceed 1.</span>
+            </dd>
+          </div>
+        </dl>
+      </details>
+    </section>
+
     <div class="ie-toolbar">
       <div id="ie-mode" class="ie-switch" role="group" aria-label="Variable" data-aria-es="Variable" data-aria-en="Measure">
         <button type="button" data-mode="wealth" aria-pressed="true"><span data-l="es">Riqueza</span><span data-l="en" lang="en">Wealth</span></button>
@@ -111,16 +185,34 @@
       <div class="ie-notes-grid">
         <div>
           <h3><span data-l="es">Riqueza de los hogares</span><span data-l="en" lang="en">Household wealth</span></h3>
-          <p><span data-l="es">Las participaciones y carteras por grupo provienen de las rondas de 2007, 2011, 2014, 2017 y 2021. La composición del total país es anual y usa la interpolación de bienes durables del estudio.</span><span data-l="en" lang="en">Shares and group portfolios come from the 2007, 2011, 2014, 2017 and 2021 survey waves. Countrywide composition is annual and uses the study’s interpolation for durable goods.</span></p>
+          <p>
+            <span data-l="es">Las participaciones y la composición por grupo se estiman para cinco rondas de la Encuesta Financiera de Hogares, en <strong>2007, 2011, 2014, 2017 y 2021</strong>. La composición del total país usa una serie anual.</span>
+            <span data-l="en" lang="en">Group shares and composition are estimated for five waves of the Household Finance Survey, in <strong>2007, 2011, 2014, 2017, and 2021</strong>. Countrywide composition uses an annual series.</span>
+          </p>
+          <p>
+            <span data-l="es">La opción <strong>«Neta sin pensiones»</strong> excluye las pensiones de la base final. <strong>«Sin pensiones (paper)»</strong> usa una estimación distinta, en la que el estudio vuelve a estimar la corrección para los hogares de mayor riqueza.</span>
+            <span data-l="en" lang="en"><strong>“Net wealth excl. pensions”</strong> removes pensions from the final dataset. <strong>“Excl. pensions (paper)”</strong> uses a separate estimate in which the study re-estimates the adjustment for the wealthiest households.</span>
+          </p>
           <p><a href="https://doi.org/10.1016/j.jpubeco.2026.105665">Castro Nofal, Flores y Gutiérrez Cubillos · <cite>Journal of Public Economics</cite></a></p>
         </div>
         <div>
           <h3><span data-l="es">Ingreso individual</span><span data-l="en" lang="en">Individual income</span></h3>
-          <p><span data-l="es">La serie fiscal y la imputación de utilidades retenidas siguen el paquete de replicación. Las utilidades se imputan desde 1990 a los grupos del orden fiscal. GPinter permite consultar los cuatro grupos y el Gini en la interpolación previa a los ajustes del paper.</span><span data-l="en" lang="en">The fiscal series and retained-profits imputation follow the replication package. Starting in 1990, profits are imputed to groups defined by the fiscal-income ranking. GPinter shows all four groups and the Gini for the interpolation before the paper’s adjustments.</span></p>
+          <p>
+            <span data-l="es">La serie cubre <strong>1964–2017</strong> y la imputación de utilidades retenidas está disponible desde <strong>1990</strong>. Las estimaciones ajustadas del estudio muestran el Top 1 % y el Top 10 %.</span>
+            <span data-l="en" lang="en">The series covers <strong>1964–2017</strong>, and retained profit estimates are available starting in <strong>1990</strong>. The study’s adjusted estimates show the top 1% and top 10%.</span>
+          </p>
+          <p>
+            <span data-l="es">Para consultar los cuatro grupos y el Gini, puedes elegir <strong>«Fiscal GPinter (sin ajuste)»</strong>, que usa la interpolación previa a los ajustes del estudio.</span>
+            <span data-l="en" lang="en">To view all four groups and the Gini, select <strong>“Fiscal GPinter (unadjusted)”</strong>, which uses the interpolation before the study’s adjustments.</span>
+          </p>
           <p><a href="https://doi.org/10.1111/roiw.12441">Flores, Sanhueza, Atria y Mayer · <cite>Review of Income and Wealth</cite></a></p>
           <p><a href="https://github.com/ignacio-flores/top-incomes-chile/tree/a421245a9e367a4827b8fbc026a13fbc563b8d45"><span data-l="es">Paquete de replicación</span><span data-l="en" lang="en">Replication package</span></a></p>
         </div>
       </div>
+      <p class="ie-method">
+        <span data-l="es"><strong>Datos faltantes.</strong> Si ves un <strong>«—»</strong>, esa combinación de año, grupo y definición no tiene una estimación disponible.</span>
+        <span data-l="en" lang="en"><strong>Missing data.</strong> A <strong>“—”</strong> indicates that no estimate is available for that combination of year, group, and definition.</span>
+      </p>
       <p class="ie-method"><span data-l="es">Las participaciones se expresan sobre el total de la definición elegida. Para riqueza, el total país y los portafolios por grupo vienen de series macro y bases ponderadas distintas. Para ingreso, el PIB viene del paquete de replicación y el ingreso nacional de WID.</span><span data-l="en" lang="en">Shares use the total under the selected definition as their denominator. For wealth, countrywide totals and group portfolios come from separate macro series and weighted datasets. For income, GDP comes from the replication package and national income from WID.</span> <a href="https://wid.world/data/">WID.world</a></p>
     </section>
   </section>
