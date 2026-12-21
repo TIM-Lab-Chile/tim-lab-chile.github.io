@@ -180,7 +180,7 @@ TIM.publicaciones = [
   {
     id: "chotikapanich-pareto-2025",
     titulo: "Chotikapanich Meets Pareto",
-    autores: ["J. Cortés Orihuela", "P. Gutiérrez Cubillos"],
+    autores: ["J. Cortés Orihuela", "P. Gutiérrez Cubillos", "J. Duarte", "M. Montes Muñoz", "C. Valenzuela"],
     anio: 2025,
     revista: {
       es: "Documento de trabajo, SSRN",

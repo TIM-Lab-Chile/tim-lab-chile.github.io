@@ -228,7 +228,7 @@
   function makePlot(container, { label, unitLabel, min, max, empty, pointYears, onLayer, tooltipText }) {
     const { from, to } = context.state;
     const width = Math.max(240, Math.round(container.getBoundingClientRect().width));
-    const height = width < 420 ? 226 : 284;
+    const height = Math.min(536, Math.max(242, Math.round(width * 0.66)));
     const left = 48;
     const right = width - 19;
     const top = 33;

@@ -124,7 +124,7 @@ TIM.equipo = [
     formacion: { es: "", en: "" },
     foto: "assets/img/equipo/juan-duarte.jpg",
     web: "",
-    firmas: []
+    firmas: ["J. Duarte"]
   },
   {
     id: "bastian-castro",
@@ -169,5 +169,16 @@ TIM.equipo = [
     foto: "assets/img/equipo/elias-nunez.jpg",
     web: "",
     firmas: []
+  },
+  {
+    id: "cristian-valenzuela",
+    nombre: "Cristian Valenzuela",
+    grupo: "asociados",
+    cargo: { es: "Investigador asociado", en: "Associate researcher" },
+    afiliacion: { es: "Magíster (c) en Economía, FEN, Universidad de Chile", en: "M.A. candidate in Economics, FEN, Universidad de Chile" },
+    formacion: { es: "", en: "" },
+    foto: "assets/img/equipo/cristian-valenzuela.jpg",
+    web: "",
+    firmas: ["C. Valenzuela"]
   }
 ];
